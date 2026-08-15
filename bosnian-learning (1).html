@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Naučimo — Bosnian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A1B4D;
+    --surface: #12275E;
+    --surface-2: #1C3373;
+    --line: #2C448822;
+    --line-strong: #2E4A8E;
+    --gold: #FCCA00;
+    --gold-soft: #FCCA0022;
+    --teal: #A9C0EE;
+    --cream: #F5F3EC;
+    --cream-dim: #B7C2E0;
+    --rust: #C2603F;
+    --green: #7FA65A;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    position:relative;
+    background:
+      radial-gradient(ellipse 800px 600px at 100% 0%, #12275E88 0%, transparent 55%),
+      var(--bg);
+    color:var(--cream);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* Bosnian flag nod: soft yellow triangle from the hoist side + a diagonal scatter of stars */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background: linear-gradient(115deg, #FCCA0026 0%, #FCCA0012 18%, transparent 42%);
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(circle, #F5F3EC 1.6px, transparent 1.7px),
+      radial-gradient(circle, #F5F3EC 1.3px, transparent 1.4px),
+      radial-gradient(circle, #F5F3EC 1.8px, transparent 1.9px),
+      radial-gradient(circle, #F5F3EC 1.2px, transparent 1.3px),
+      radial-gradient(circle, #F5F3EC 1.5px, transparent 1.6px),
+      radial-gradient(circle, #F5F3EC 1.3px, transparent 1.4px);
+    background-repeat:no-repeat;
+    background-position:
+      6% 8%, 12% 22%, 9% 38%, 15% 52%, 7% 66%, 13% 80%;
+  }
+  ::selection{background:var(--gold-soft); color:var(--cream);}
+  .wrap{max-width:640px; margin:0 auto; padding:20px 18px 100px;}
+
+  header.top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    padding:8px 2px 22px;
+  }
+  .brand{display:flex; flex-direction:column; gap:2px;}
+  .brand .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--teal);
+  }
+  .brand h1{
+    font-family:'Fraunces', serif; font-weight:600; font-size:28px; margin:2px 0 0;
+    letter-spacing:-0.01em;
+  }
+  .brand h1 em{font-style:italic; font-weight:500; color:var(--gold);}
+
+  /* --- Dzezva (coffee pot) progress signature --- */
+  .pot-wrap{display:flex; flex-direction:column; align-items:center; gap:4px; flex-shrink:0;}
+  .pot-label{font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--cream-dim); letter-spacing:.08em;}
+  svg.pot{width:58px; height:64px; overflow:visible;}
+  .pot-fill{transition: transform 900ms cubic-bezier(.16,1,.3,1);}
+  .pot-streak{
+    font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--gold); font-weight:600;
+  }
+
+  nav.tabs{
+    display:flex; gap:6px; background:var(--surface); border:1px solid var(--line-strong);
+    border-radius:100px; padding:4px; margin-bottom:22px;
+  }
+  nav.tabs button{
+    flex:1; border:none; background:transparent; color:var(--cream-dim);
+    font-family:'IBM Plex Sans', sans-serif; font-weight:600; font-size:13.5px;
+    padding:9px 10px; border-radius:100px; cursor:pointer; transition:all .2s ease;
+  }
+  nav.tabs button.active{background:var(--gold); color:#1B1607;}
+  nav.tabs button:not(.active):hover{color:var(--cream);}
+
+  .view{display:none;}
+  .view.active{display:block; animation:fadeUp .35s ease;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---- Flashcard view ---- */
+  .deck-meta{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--cream-dim);
+  }
+  select#category, select#levelFilter, select#dictLevel, select#dictCategory{
+    background:var(--surface); color:var(--cream); border:1px solid var(--line-strong);
+    border-radius:8px; padding:6px 10px; font-family:'IBM Plex Sans'; font-size:13px;
+  }
+  .card-stage{position:relative; height:280px; margin-bottom:18px;}
+  .flashcard{
+    position:absolute; inset:0; background:var(--surface);
+    border:1px solid var(--line-strong); border-radius:var(--radius);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px; cursor:pointer;
+    box-shadow: 0 20px 40px -20px #00000066;
+  }
+  .flashcard .box-indicator{
+    position:absolute; top:14px; left:16px; display:flex; gap:4px;
+  }
+  .box-indicator span{width:14px; height:4px; border-radius:2px; background:var(--line-strong);}
+  .box-indicator span.filled{background:var(--gold);}
+  .flashcard .cat-tag{
+    position:absolute; top:14px; right:16px; font-family:'IBM Plex Mono', monospace;
+    font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--teal);
+  }
+  .flashcard .front-word{
+    font-family:'Fraunces', serif; font-size:34px; font-weight:600; line-height:1.15;
+  }
+  .flashcard .back-word{
+    font-family:'IBM Plex Sans'; font-size:19px; color:var(--gold-soft); margin-top:14px;
+    color:var(--gold); display:none;
+  }
+  .flashcard.revealed .back-word{display:block;}
+  .flashcard .hint{
+    position:absolute; bottom:16px; font-family:'IBM Plex Mono', monospace; font-size:11px;
+    color:var(--cream-dim); letter-spacing:.04em;
+  }
+  .grade-row{display:flex; gap:10px;}
+  .grade-row button{
+    flex:1; padding:14px 8px; border-radius:10px; border:1px solid var(--line-strong);
+    background:var(--surface); color:var(--cream); font-family:'IBM Plex Sans'; font-weight:600;
+    font-size:14px; cursor:pointer; transition:all .15s ease;
+  }
+  .grade-row button:disabled{opacity:.35; cursor:not-allowed;}
+  .grade-row button.again:not(:disabled):hover{background:var(--rust); border-color:var(--rust);}
+  .grade-row button.good:not(:disabled):hover{background:var(--green); border-color:var(--green); color:#12210a;}
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--cream-dim); font-family:'IBM Plex Sans';
+  }
+  .empty-state .big{font-family:'Fraunces', serif; font-style:italic; font-size:22px; color:var(--cream); display:block; margin-bottom:6px;}
+
+  /* ---- Sentence builder ---- */
+  .sentence-card{
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius);
+    padding:24px 20px;
+  }
+  .sentence-prompt{font-family:'Fraunces', serif; font-style:italic; font-size:19px; margin-bottom:18px; color:var(--cream);}
+  .answer-slot{
+    min-height:52px; border:1.5px dashed var(--line-strong); border-radius:10px; padding:10px;
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; background:#00000022;
+  }
+  .word-chip{
+    background:var(--gold); color:#1B1607; font-weight:600; font-size:14px;
+    padding:8px 14px; border-radius:8px; cursor:pointer; font-family:'IBM Plex Sans';
+    transition:transform .12s ease;
+  }
+  .word-chip:active{transform:scale(.95);}
+  .bank{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;}
+  .bank .word-chip{background:var(--surface-2); color:var(--cream); border:1px solid var(--line-strong);}
+  .sentence-actions{display:flex; gap:10px;}
+  .sentence-actions button{
+    flex:1; padding:13px; border-radius:10px; border:none; font-weight:700; font-size:14px;
+    font-family:'IBM Plex Sans'; cursor:pointer;
+  }
+  #checkSentence{background:var(--gold); color:#1B1607;}
+  #skipSentence{background:transparent; color:var(--cream-dim); border:1px solid var(--line-strong) !important;}
+  .feedback{
+    margin-top:14px; padding:12px 14px; border-radius:10px; font-size:14px; display:none;
+    font-family:'IBM Plex Sans'; font-weight:500;
+  }
+  .feedback.show{display:block;}
+  .feedback.correct{background:#7FA65A22; color:var(--green); border:1px solid #7FA65A55;}
+  .feedback.wrong{background:#C2603F22; color:var(--rust); border:1px solid #C2603F55;}
+
+  /* ---- Progress view ---- */
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px;}
+  .stat-box{
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius);
+    padding:18px; text-align:left;
+  }
+  .stat-box .num{font-family:'Fraunces', serif; font-size:32px; font-weight:600; color:var(--gold);}
+  .stat-box .label{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--cream-dim); letter-spacing:.06em; text-transform:uppercase; margin-top:4px;}
+  .box-breakdown{background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius); padding:20px;}
+  .box-breakdown h3{font-family:'Fraunces', serif; font-weight:600; font-size:16px; margin:0 0 14px;}
+  .box-row{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-family:'IBM Plex Mono', monospace; font-size:12px;}
+  .box-row .box-name{width:70px; color:var(--cream-dim); flex-shrink:0;}
+  .box-row .bar-track{flex:1; height:8px; background:var(--surface-2); border-radius:4px; overflow:hidden;}
+  .box-row .bar-fill{height:100%; background:var(--gold); border-radius:4px; transition:width .5s ease;}
+  .box-row .box-count{width:24px; text-align:right; color:var(--cream);}
+
+  footer.tag{
+    text-align:center; margin-top:28px; font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; color:var(--cream-dim); opacity:.6; letter-spacing:.05em;
+  }
+
+  .mic-row{display:flex; justify-content:center; align-items:center; margin:16px 0 4px;}
+  .mic-btn{
+    width:54px; height:54px; border-radius:50%; border:1.5px solid var(--line-strong);
+    background:var(--surface-2); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:all .2s ease; flex-shrink:0;
+  }
+  .mic-btn:hover{border-color:var(--gold);}
+  .mic-btn svg{width:22px; height:22px;}
+  .mic-btn svg path, .mic-btn svg rect{fill:var(--cream);}
+  .mic-btn.listening{background:var(--rust); border-color:var(--rust); animation:pulse 1.2s infinite;}
+  .mic-btn.listening svg path, .mic-btn.listening svg rect{fill:#fff;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 #C2603F55;}
+    70%{box-shadow:0 0 0 16px #C2603F00;}
+    100%{box-shadow:0 0 0 0 #C2603F00;}
+  }
+  .pron-result{
+    margin-top:10px; font-family:'IBM Plex Mono', monospace; font-size:12.5px;
+    text-align:center; min-height:34px; line-height:1.5;
+  }
+  .pron-result .pct{font-weight:600; font-size:14px;}
+  .pron-result.good{color:var(--green);}
+  .pron-result.mid{color:var(--gold);}
+  .pron-result.bad{color:var(--rust);}
+  .pron-result .heard{display:block; color:var(--cream-dim); font-size:11px; margin-top:2px;}
+  .pron-note{
+    text-align:center; font-size:10px; color:var(--cream-dim); opacity:.55;
+    font-family:'IBM Plex Mono', monospace; margin-top:2px; letter-spacing:.02em;
+  }
+
+  /* ---- Dictionary ---- */
+  #dictSearch{
+    width:100%; background:var(--surface); border:1px solid var(--line-strong); color:var(--cream);
+    border-radius:10px; padding:12px 14px; font-family:'IBM Plex Sans'; font-size:15px;
+    margin-bottom:12px;
+  }
+  #dictSearch:focus{outline:none; border-color:var(--gold);}
+  #dictSearch::placeholder{color:var(--cream-dim);}
+  .dict-filters{display:flex; gap:8px; margin-bottom:10px;}
+  .dict-filters select{flex:1;}
+  #dictCount{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--cream-dim);
+    margin-bottom:12px; letter-spacing:.04em;
+  }
+  .dict-row{
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:10px;
+    padding:13px 15px; margin-bottom:8px;
+  }
+  .dict-row .dict-bs{font-family:'Fraunces', serif; font-weight:600; font-size:16px; color:var(--cream);}
+  .dict-row .dict-en{font-family:'IBM Plex Sans'; font-size:13px; color:var(--cream-dim); margin-top:2px;}
+  .dict-row .dict-meta{display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0;}
+  .lvl-badge{
+    font-family:'IBM Plex Mono', monospace; font-size:9.5px; text-transform:uppercase;
+    letter-spacing:.06em; padding:3px 7px; border-radius:5px; white-space:nowrap;
+  }
+  .lvl-badge.Beginner{background:#7FA65A22; color:var(--green);}
+  .lvl-badge.Intermediate{background:#FCCA0022; color:var(--gold);}
+  .lvl-badge.Advanced{background:#C2603F22; color:var(--rust);}
+  .dict-row .dict-cat{font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:var(--teal); text-transform:uppercase; letter-spacing:.05em;}
+  .dict-empty{text-align:center; padding:40px 20px; color:var(--cream-dim); font-family:'IBM Plex Sans'; font-size:14px;}
+
+  /* ---- Ask (AI speaker) ---- */
+  .ask-toprow{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  .ask-title{font-family:'Fraunces', serif; font-style:italic; font-size:16px; color:var(--cream);}
+  .speak-toggle{display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--cream-dim); cursor:pointer;}
+  .speak-toggle input{accent-color:var(--gold);}
+  .ask-messages{
+    display:flex; flex-direction:column; gap:10px; margin-bottom:14px;
+    max-height:50vh; overflow-y:auto; padding-right:2px;
+  }
+  .ask-msg{
+    max-width:85%; padding:11px 14px; border-radius:14px; font-size:14px; line-height:1.5;
+    font-family:'IBM Plex Sans';
+  }
+  .ask-msg.assistant{
+    background:var(--surface); border:1px solid var(--line-strong); color:var(--cream);
+    align-self:flex-start; border-bottom-left-radius:4px;
+  }
+  .ask-msg.user{
+    background:var(--gold); color:#1B1607; align-self:flex-end; border-bottom-right-radius:4px;
+    font-weight:500;
+  }
+  .ask-msg.thinking{color:var(--cream-dim); font-style:italic;}
+  .ask-msg.error{background:#C2603F22; border:1px solid #C2603F55; color:var(--rust);}
+  .ask-input-row{display:flex; gap:8px; align-items:center;}
+  .ask-input-row .mic-btn{width:44px; height:44px; flex-shrink:0;}
+  .ask-input-row .mic-btn svg{width:18px; height:18px;}
+  #askTextInput{
+    flex:1; background:var(--surface); border:1px solid var(--line-strong); color:var(--cream);
+    border-radius:10px; padding:11px 14px; font-family:'IBM Plex Sans'; font-size:14px;
+  }
+  #askTextInput:focus{outline:none; border-color:var(--gold);}
+  #askSendBtn{
+    background:var(--gold); color:#1B1607; border:none; border-radius:10px; padding:11px 16px;
+    font-weight:700; font-family:'IBM Plex Sans'; font-size:13px; cursor:pointer; flex-shrink:0;
+  }
+  #askSendBtn:disabled{opacity:.5; cursor:not-allowed;}
+  .ask-note{
+    margin-top:10px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--cream-dim);
+    opacity:.6; text-align:center;
+  }
+
+  /* ---- Bottom iOS-style tab bar ---- */
+  .wrap{padding-bottom:120px;}
+  nav.tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    display:flex; justify-content:space-around; align-items:center;
+    background:rgba(22,27,46,.92); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+    border-top:1px solid var(--line-strong);
+    padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.tabbar .tab-btn{
+    background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--cream-dim); font-family:'IBM Plex Sans'; font-size:9.5px; font-weight:600;
+    padding:4px 6px; cursor:pointer; flex:1; letter-spacing:.01em;
+  }
+  nav.tabbar .tab-btn svg{width:21px; height:21px; stroke:var(--cream-dim); stroke-width:1.8; fill:none;}
+  nav.tabbar .tab-btn.active{color:var(--gold);}
+  nav.tabbar .tab-btn.active svg{stroke:var(--gold);}
+
+  /* ---- Segmented control (Review tab) ---- */
+  .segmented{
+    display:flex; gap:6px; background:var(--surface); border:1px solid var(--line-strong);
+    border-radius:100px; padding:4px; margin-bottom:18px;
+  }
+  .seg-btn{
+    flex:1; border:none; background:transparent; color:var(--cream-dim); font-weight:600;
+    font-size:13px; padding:8px; border-radius:100px; cursor:pointer; font-family:'IBM Plex Sans';
+    transition:all .2s ease;
+  }
+  .seg-btn.active{background:var(--gold); color:#1B1607;}
+
+  /* ---- Learn path ---- */
+  .learn-intro{display:flex; flex-direction:column; gap:2px; margin-bottom:22px;}
+  .learn-intro .ask-title{font-family:'Fraunces', serif; font-style:italic; font-size:19px; color:var(--cream);}
+  .learn-sub{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--cream-dim);}
+  .path-container{position:relative; display:flex; flex-direction:column; align-items:center; padding:6px 0 20px;}
+  .path-node-wrap{display:flex; justify-content:center; margin-bottom:2px; transition:transform .2s ease;}
+  .path-node-wrap > div{display:flex; flex-direction:column; align-items:center;}
+  .node-btn{
+    width:64px; height:64px; border-radius:50%; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; position:relative;
+    font-family:'Fraunces', serif; font-weight:600; font-size:20px;
+    box-shadow:0 6px 0 0 var(--node-shadow, #00000040);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .node-btn:not(:disabled):active{transform:translateY(5px); box-shadow:0 1px 0 0 var(--node-shadow,#00000040);}
+  .node-btn.locked{background:var(--surface-2); color:var(--cream-dim); --node-shadow:#00000030; cursor:not-allowed;}
+  .node-btn.locked svg{width:22px; height:22px; stroke:var(--cream-dim); fill:none; stroke-width:1.8;}
+  .node-btn.unlocked{background:var(--gold); color:#1B1607; --node-shadow:#8a6b23;}
+  .node-btn.completed{background:var(--green); color:#12210a; --node-shadow:#4d6b38;}
+  .node-btn.completed svg{width:26px; height:26px; stroke:#12210a; fill:none; stroke-width:2.4;}
+  .node-btn.checkpoint.unlocked{background:var(--teal); color:#0c1210; --node-shadow:#324840;}
+  .node-btn.checkpoint svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.8;}
+  .node-label{
+    margin-top:6px; margin-bottom:24px; font-family:'IBM Plex Mono', monospace; font-size:10px;
+    color:var(--cream-dim); text-align:center; max-width:100px; line-height:1.35;
+  }
+
+  /* ---- Lesson overlay ---- */
+  .lesson-overlay{
+    position:fixed; inset:0; background:var(--bg); z-index:200; display:none;
+    flex-direction:column; padding:18px 20px calc(18px + env(safe-area-inset-bottom));
+  }
+  .lesson-overlay.active{display:flex;}
+  .lesson-top{display:flex; align-items:center; gap:14px; margin-bottom:30px;}
+  .lesson-close{background:none; border:none; color:var(--cream-dim); font-size:20px; cursor:pointer; flex-shrink:0; line-height:1;}
+  .lesson-progress-track{flex:1; height:10px; background:var(--surface-2); border-radius:6px; overflow:hidden;}
+  .lesson-progress-fill{height:100%; background:var(--gold); border-radius:6px; transition:width .35s ease; width:0%;}
+  .lesson-body{flex:1; display:flex; flex-direction:column; justify-content:center;}
+  .lesson-flashcard{
+    background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius);
+    min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px; cursor:pointer; margin-bottom:22px;
+  }
+  .lesson-front{font-family:'Fraunces', serif; font-size:32px; font-weight:600;}
+  .lesson-back{font-family:'IBM Plex Sans'; font-size:18px; color:var(--gold); margin-top:14px;}
+  .lesson-hint{margin-top:18px; font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--cream-dim);}
+  .lesson-complete{display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px;}
+  .lesson-complete-emoji{font-size:50px; margin-bottom:6px;}
+  .lesson-complete-title{font-family:'Fraunces', serif; font-weight:600; font-size:25px;}
+  .lesson-complete-sub{color:var(--cream-dim); font-family:'IBM Plex Mono', monospace; font-size:13px; margin-bottom:18px;}
+  #lessonContinue{
+    background:var(--gold); color:#1B1607; border:none; border-radius:10px; padding:15px 30px;
+    font-weight:700; font-family:'IBM Plex Sans'; font-size:15px; cursor:pointer;
+  }
+
+  @media (max-width:400px){
+    .brand h1{font-size:24px;}
+    .flashcard .front-word{font-size:28px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Naučimo bosanski</span>
+      <h1>uči<em>mo</em>.</h1>
+    </div>
+    <div class="pot-wrap">
+      <svg class="pot" viewBox="0 0 58 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="potClip">
+            <path d="M14 30 C14 26 16 24 20 24 L38 24 C42 24 44 26 44 30 L44 50 C44 55 40 58 29 58 C18 58 14 55 14 50 Z"/>
+          </clipPath>
+        </defs>
+        <path d="M14 30 C14 26 16 24 20 24 L38 24 C42 24 44 26 44 30 L44 50 C44 55 40 58 29 58 C18 58 14 55 14 50 Z" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <g clip-path="url(#potClip)">
+          <rect id="potFillRect" class="pot-fill" x="10" y="58" width="38" height="30" fill="var(--gold)" transform="translate(0,0)"/>
+        </g>
+        <path d="M14 30 C14 26 16 24 20 24 L38 24 C42 24 44 26 44 30 L44 50 C44 55 40 58 29 58 C18 58 14 55 14 50 Z" stroke="var(--line-strong)" stroke-width="1.5" fill="none"/>
+        <path d="M44 32 C52 32 52 42 45 43" stroke="var(--line-strong)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M23 24 L20 12 C19.5 10 20.5 9 22 9 L36 9 C37.5 9 38.5 10 38 12 L35 24" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5"/>
+        <ellipse cx="29" cy="9" rx="6" ry="2" fill="var(--surface-2)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      </svg>
+      <span class="pot-streak" id="streakNum">0</span>
+      <span class="pot-label">day streak</span>
+    </div>
+  </header>
+
+  <!-- LEARN (Duolingo-style path) -->
+  <section class="view active" id="view-learn">
+    <div class="learn-intro">
+      <span class="ask-title">Tvoj put — your path</span>
+      <span class="learn-sub">start at the top, work your way down</span>
+    </div>
+    <div class="path-container" id="pathContainer"></div>
+  </section>
+
+  <!-- REVIEW (free practice: words due for review + sentence builder) -->
+  <section class="view" id="view-review">
+    <div class="segmented" id="reviewSegmented">
+      <button class="seg-btn active" data-seg="words">Words</button>
+      <button class="seg-btn" data-seg="sentences">Sentences</button>
+    </div>
+
+    <div id="reviewWords">
+      <div class="deck-meta">
+        <span id="dueCount">— due</span>
+        <div style="display:flex; gap:6px;">
+          <select id="levelFilter">
+            <option value="All">All levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select id="category"></select>
+        </div>
+      </div>
+      <div class="card-stage" id="cardStage"></div>
+      <div class="mic-row">
+        <button class="mic-btn" id="micBtn" title="Practice pronunciation">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+            <path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.08A7 7 0 0 0 19 11z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pron-result" id="pronResult"></div>
+      <div class="grade-row">
+        <button class="again" id="gradeAgain" disabled>Didn't know it</button>
+        <button class="good" id="gradeGood" disabled>Knew it</button>
+      </div>
+    </div>
+
+    <div id="reviewSentences" style="display:none;">
+      <div class="sentence-card">
+        <div id="sentenceCount" style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--cream-dim); margin-bottom:10px;"></div>
+        <div class="sentence-prompt" id="sentencePrompt"></div>
+        <div class="answer-slot" id="answerSlot"></div>
+        <div class="bank" id="wordBank"></div>
+        <div class="sentence-actions">
+          <button id="checkSentence">Check</button>
+          <button id="skipSentence">Skip</button>
+        </div>
+        <div class="feedback" id="sentenceFeedback"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DICTIONARY -->
+  <section class="view" id="view-dictionary">
+    <input type="text" id="dictSearch" placeholder="Search Bosnian or English…" autocomplete="off">
+    <div class="dict-filters">
+      <select id="dictCategory"></select>
+      <select id="dictLevel">
+        <option value="All">All levels</option>
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate">Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+    </div>
+    <div id="dictCount"></div>
+    <div id="dictList"></div>
+  </section>
+
+  <!-- ASK (AI SPEAKER) -->
+  <section class="view" id="view-ask">
+    <div class="ask-toprow">
+      <span class="ask-title">Pitaj — ask anything about Bosnian</span>
+      <label class="speak-toggle">
+        <input type="checkbox" id="autoSpeak" checked>
+        <span>🔊 speak replies</span>
+      </label>
+    </div>
+    <div class="ask-messages" id="askMessages">
+      <div class="ask-msg assistant">Hey — ask me anything about Bosnian. Vocabulary, grammar, how to say something, culture, whatever. Tap the mic or type below.</div>
+    </div>
+    <div class="ask-input-row">
+      <button class="mic-btn" id="askMicBtn" title="Ask by voice">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+          <path d="M19 11a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 0 0 0 2h6a1 1 0 0 0 0-2h-2v-2.08A7 7 0 0 0 19 11z"/>
+        </svg>
+      </button>
+      <input type="text" id="askTextInput" placeholder="Type a question…" autocomplete="off">
+      <button id="askSendBtn">Send</button>
+    </div>
+    <div class="ask-note">answers come from Claude, spoken with your browser's voice — pronunciation of Bosnian words may be approximate</div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="view-progress">
+    <div class="stat-grid">
+      <div class="stat-box"><div class="num" id="statMastered">0</div><div class="label">Mastered words</div></div>
+      <div class="stat-box"><div class="num" id="statStreak">0</div><div class="label">Day streak</div></div>
+      <div class="stat-box"><div class="num" id="statTotalReviews">0</div><div class="label">Total reviews</div></div>
+      <div class="stat-box"><div class="num" id="statSentences">0</div><div class="label">Sentences solved</div></div>
+      <div class="stat-box"><div class="num" id="statUnits">0</div><div class="label">Units complete</div></div>
+    </div>
+    <div class="box-breakdown">
+      <h3>Where your words are at</h3>
+      <div id="boxBreakdown"></div>
+    </div>
+  </section>
+
+  <footer class="tag">dodaj na početni ekran — add to your home screen from your browser's share menu</footer>
+</div>
+
+<!-- LESSON OVERLAY (full-screen, sits above everything) -->
+<div class="lesson-overlay" id="lessonOverlay">
+  <div class="lesson-top">
+    <button class="lesson-close" id="lessonClose">✕</button>
+    <div class="lesson-progress-track"><div class="lesson-progress-fill" id="lessonProgressFill"></div></div>
+  </div>
+  <div class="lesson-body" id="lessonBody"></div>
+</div>
+
+<!-- BOTTOM TAB BAR (iOS style) -->
+<nav class="tabbar">
+  <button class="tab-btn active" data-view="learn">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.3"/><path d="M12 7.3 L7 13 M12 7.3 L17 13"/><circle cx="7" cy="15.5" r="2.3"/><circle cx="17" cy="15.5" r="2.3"/><path d="M7 17.8 L7 20 M17 17.8 L17 20"/></svg>
+    <span>Learn</span>
+  </button>
+  <button class="tab-btn" data-view="review">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 1 0 18.5 15.5"/><path d="M20 5v6h-6"/></svg>
+    <span>Review</span>
+  </button>
+  <button class="tab-btn" data-view="dictionary">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17z"/><path d="M4 19a2.5 2.5 0 0 1 2.5-2.5H20"/></svg>
+    <span>Dictionary</span>
+  </button>
+  <button class="tab-btn" data-view="ask">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4V4z"/></svg>
+    <span>Ask</span>
+  </button>
+  <button class="tab-btn" data-view="progress">
+    <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+    <span>Progress</span>
+  </button>
+</nav>
+
+<script>
+/* ============ STANDALONE STORAGE FALLBACK ============
+   window.storage only exists inside Claude's artifact preview. Once this file
+   is saved and opened directly (e.g. added to your phone's home screen), that
+   API isn't there — so we fall back to localStorage with the same interface,
+   keeping your streak, path progress, and SRS state saved on-device. */
+if(!window.storage){
+  const NS = 'naucimo:';
+  window.storage = {
+    async get(key){
+      try{
+        const raw = localStorage.getItem(NS+key);
+        if(raw===null) return null;
+        return { key, value: raw };
+      }catch(e){ return null; }
+    },
+    async set(key, value){
+      try{ localStorage.setItem(NS+key, value); return { key, value }; }
+      catch(e){ return null; }
+    },
+    async delete(key){
+      try{ localStorage.removeItem(NS+key); return { key, deleted:true }; }
+      catch(e){ return null; }
+    },
+    async list(prefix){
+      try{
+        const keys = [];
+        for(let i=0;i<localStorage.length;i++){
+          const k = localStorage.key(i);
+          if(k && k.startsWith(NS)){
+            const stripped = k.slice(NS.length);
+            if(!prefix || stripped.startsWith(prefix)) keys.push(stripped);
+          }
+        }
+        return { keys };
+      }catch(e){ return null; }
+    }
+  };
+}
+
+/* ============ DATA ============ */
+const VOCAB = [
+  // greetings
+  {id:"g1",bs:"Zdravo",en:"Hello",cat:"Greetings",lvl:"Beginner"},
+  {id:"g2",bs:"Dobar dan",en:"Good day",cat:"Greetings",lvl:"Beginner"},
+  {id:"g3",bs:"Dobro jutro",en:"Good morning",cat:"Greetings",lvl:"Beginner"},
+  {id:"g4",bs:"Dobro veče",en:"Good evening",cat:"Greetings",lvl:"Beginner"},
+  {id:"g5",bs:"Laku noć",en:"Good night",cat:"Greetings",lvl:"Beginner"},
+  {id:"g6",bs:"Doviđenja",en:"Goodbye",cat:"Greetings",lvl:"Beginner"},
+  {id:"g7",bs:"Vidimo se",en:"See you later",cat:"Greetings",lvl:"Beginner"},
+  {id:"g8",bs:"Kako si?",en:"How are you? (informal)",cat:"Greetings",lvl:"Beginner"},
+  {id:"g9",bs:"Kako ste?",en:"How are you? (formal)",cat:"Greetings",lvl:"Beginner"},
+  {id:"g10",bs:"Dobro sam",en:"I'm good",cat:"Greetings",lvl:"Beginner"},
+  {id:"g11",bs:"Hvala",en:"Thank you",cat:"Greetings",lvl:"Beginner"},
+  {id:"g12",bs:"Molim",en:"Please / you're welcome",cat:"Greetings",lvl:"Beginner"},
+  {id:"g13",bs:"Izvini",en:"Sorry / excuse me",cat:"Greetings",lvl:"Beginner"},
+  {id:"g14",bs:"Nema na čemu",en:"You're welcome",cat:"Greetings",lvl:"Beginner"},
+  {id:"g15",bs:"Da",en:"Yes",cat:"Greetings",lvl:"Beginner"},
+  {id:"g16",bs:"Ne",en:"No",cat:"Greetings",lvl:"Beginner"},
+  // numbers
+  {id:"n1",bs:"jedan",en:"one",cat:"Numbers",lvl:"Beginner"},
+  {id:"n2",bs:"dva",en:"two",cat:"Numbers",lvl:"Beginner"},
+  {id:"n3",bs:"tri",en:"three",cat:"Numbers",lvl:"Beginner"},
+  {id:"n4",bs:"četiri",en:"four",cat:"Numbers",lvl:"Beginner"},
+  {id:"n5",bs:"pet",en:"five",cat:"Numbers",lvl:"Beginner"},
+  {id:"n6",bs:"šest",en:"six",cat:"Numbers",lvl:"Beginner"},
+  {id:"n7",bs:"sedam",en:"seven",cat:"Numbers",lvl:"Beginner"},
+  {id:"n8",bs:"osam",en:"eight",cat:"Numbers",lvl:"Beginner"},
+  {id:"n9",bs:"devet",en:"nine",cat:"Numbers",lvl:"Beginner"},
+  {id:"n10",bs:"deset",en:"ten",cat:"Numbers",lvl:"Beginner"},
+  // family
+  {id:"f1",bs:"majka",en:"mother",cat:"Family",lvl:"Beginner"},
+  {id:"f2",bs:"otac",en:"father",cat:"Family",lvl:"Beginner"},
+  {id:"f3",bs:"brat",en:"brother",cat:"Family",lvl:"Beginner"},
+  {id:"f4",bs:"sestra",en:"sister",cat:"Family",lvl:"Beginner"},
+  {id:"f5",bs:"baka",en:"grandmother",cat:"Family",lvl:"Beginner"},
+  {id:"f6",bs:"djed",en:"grandfather",cat:"Family",lvl:"Beginner"},
+  {id:"f7",bs:"porodica",en:"family",cat:"Family",lvl:"Beginner"},
+  {id:"f8",bs:"sin",en:"son",cat:"Family",lvl:"Beginner"},
+  {id:"f9",bs:"kćerka",en:"daughter",cat:"Family",lvl:"Beginner"},
+  {id:"f10",bs:"muž",en:"husband",cat:"Family",lvl:"Beginner"},
+  {id:"f11",bs:"žena",en:"wife",cat:"Family",lvl:"Beginner"},
+  // food
+  {id:"fo1",bs:"hljeb",en:"bread",cat:"Food",lvl:"Beginner"},
+  {id:"fo2",bs:"voda",en:"water",cat:"Food",lvl:"Beginner"},
+  {id:"fo3",bs:"kafa",en:"coffee",cat:"Food",lvl:"Beginner"},
+  {id:"fo4",bs:"meso",en:"meat",cat:"Food",lvl:"Beginner"},
+  {id:"fo5",bs:"ćevapi",en:"ćevapi (grilled minced meat)",cat:"Food",lvl:"Beginner"},
+  {id:"fo6",bs:"burek",en:"burek (meat pie)",cat:"Food",lvl:"Beginner"},
+  {id:"fo7",bs:"mlijeko",en:"milk",cat:"Food",lvl:"Beginner"},
+  {id:"fo8",bs:"sir",en:"cheese",cat:"Food",lvl:"Beginner"},
+  {id:"fo9",bs:"voće",en:"fruit",cat:"Food",lvl:"Beginner"},
+  {id:"fo10",bs:"povrće",en:"vegetables",cat:"Food",lvl:"Beginner"},
+  {id:"fo11",bs:"so",en:"salt",cat:"Food",lvl:"Beginner"},
+  // phrases
+  {id:"p1",bs:"Kako se zoveš?",en:"What's your name?",cat:"Phrases",lvl:"Beginner"},
+  {id:"p2",bs:"Zovem se...",en:"My name is...",cat:"Phrases",lvl:"Beginner"},
+  {id:"p3",bs:"Odakle si?",en:"Where are you from?",cat:"Phrases",lvl:"Beginner"},
+  {id:"p4",bs:"Ja sam iz...",en:"I am from...",cat:"Phrases",lvl:"Beginner"},
+  {id:"p5",bs:"Ne razumijem",en:"I don't understand",cat:"Phrases",lvl:"Beginner"},
+  {id:"p6",bs:"Govoriš li engleski?",en:"Do you speak English?",cat:"Phrases",lvl:"Beginner"},
+  {id:"p7",bs:"Koliko košta?",en:"How much does it cost?",cat:"Phrases",lvl:"Beginner"},
+  {id:"p8",bs:"Gdje je...?",en:"Where is...?",cat:"Phrases",lvl:"Beginner"},
+  {id:"p9",bs:"Volim te",en:"I love you",cat:"Phrases",lvl:"Beginner"},
+  {id:"p10",bs:"Nedostaješ mi",en:"I miss you",cat:"Phrases",lvl:"Beginner"},
+  // question words
+  {id:"q1",bs:"ko",en:"who",cat:"Question words",lvl:"Beginner"},
+  {id:"q2",bs:"šta",en:"what",cat:"Question words",lvl:"Beginner"},
+  {id:"q3",bs:"gdje",en:"where",cat:"Question words",lvl:"Beginner"},
+  {id:"q4",bs:"kada",en:"when",cat:"Question words",lvl:"Beginner"},
+  {id:"q5",bs:"zašto",en:"why",cat:"Question words",lvl:"Beginner"},
+  {id:"q6",bs:"kako",en:"how",cat:"Question words",lvl:"Beginner"},
+  {id:"q7",bs:"koliko",en:"how much / how many",cat:"Question words",lvl:"Beginner"},
+  // days
+  {id:"d1",bs:"ponedjeljak",en:"Monday",cat:"Days",lvl:"Beginner"},
+  {id:"d2",bs:"utorak",en:"Tuesday",cat:"Days",lvl:"Beginner"},
+  {id:"d3",bs:"srijeda",en:"Wednesday",cat:"Days",lvl:"Beginner"},
+  {id:"d4",bs:"četvrtak",en:"Thursday",cat:"Days",lvl:"Beginner"},
+  {id:"d5",bs:"petak",en:"Friday",cat:"Days",lvl:"Beginner"},
+  {id:"d6",bs:"subota",en:"Saturday",cat:"Days",lvl:"Beginner"},
+  {id:"d7",bs:"nedjelja",en:"Sunday",cat:"Days",lvl:"Beginner"},
+  // verbs
+  {id:"v1",bs:"biti / jesam",en:"to be / I am",cat:"Verbs",lvl:"Beginner"},
+  {id:"v2",bs:"imati / imam",en:"to have / I have",cat:"Verbs",lvl:"Beginner"},
+  {id:"v3",bs:"htjeti / hoću",en:"to want / I want",cat:"Verbs",lvl:"Beginner"},
+  {id:"v4",bs:"ići / idem",en:"to go / I go",cat:"Verbs",lvl:"Beginner"},
+  {id:"v5",bs:"raditi / radim",en:"to work / I work",cat:"Verbs",lvl:"Beginner"},
+  {id:"v6",bs:"jesti / jedem",en:"to eat / I eat",cat:"Verbs",lvl:"Beginner"},
+  {id:"v7",bs:"piti / pijem",en:"to drink / I drink",cat:"Verbs",lvl:"Beginner"},
+  {id:"v8",bs:"govoriti / govorim",en:"to speak / I speak",cat:"Verbs",lvl:"Beginner"},
+  {id:"v9",bs:"vidjeti / vidim",en:"to see / I see",cat:"Verbs",lvl:"Beginner"},
+  {id:"v10",bs:"znati / znam",en:"to know / I know",cat:"Verbs",lvl:"Beginner"},
+  // small talk
+  {id:"st1",bs:"Šta ima?",en:"What's up? (informal)",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st2",bs:"Nema ništa novo",en:"Nothing new",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st3",bs:"Lijepo vrijeme, zar ne?",en:"Nice weather, isn't it?",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st4",bs:"Drago mi je",en:"Nice to meet you",cat:"Small Talk",lvl:"Beginner"},
+  {id:"st5",bs:"Takođe",en:"Likewise",cat:"Small Talk",lvl:"Beginner"},
+  {id:"st6",bs:"Dugo se nismo vidjeli",en:"Long time no see",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st7",bs:"Šta radiš?",en:"What are you doing?",cat:"Small Talk",lvl:"Beginner"},
+  {id:"st8",bs:"Ništa posebno",en:"Nothing special",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st9",bs:"Moram ići",en:"I have to go",cat:"Small Talk",lvl:"Beginner"},
+  {id:"st10",bs:"Javi mi se",en:"Keep me posted / get in touch",cat:"Small Talk",lvl:"Intermediate"},
+  {id:"st11",bs:"Nema problema",en:"No problem",cat:"Small Talk",lvl:"Beginner"},
+  {id:"st12",bs:"Možda",en:"Maybe",cat:"Small Talk",lvl:"Beginner"},
+  // time & weather
+  {id:"tw1",bs:"sat",en:"clock / hour",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw2",bs:"minut",en:"minute",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw3",bs:"danas",en:"today",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw4",bs:"sutra",en:"tomorrow",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw5",bs:"juče",en:"yesterday",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw6",bs:"sada",en:"now",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw7",bs:"kasnije",en:"later",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw8",bs:"rano",en:"early",cat:"Time & Weather",lvl:"Intermediate"},
+  {id:"tw9",bs:"kasno",en:"late",cat:"Time & Weather",lvl:"Intermediate"},
+  {id:"tw10",bs:"vrijeme",en:"weather / time",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw11",bs:"sunčano",en:"sunny",cat:"Time & Weather",lvl:"Intermediate"},
+  {id:"tw12",bs:"kišovito",en:"rainy",cat:"Time & Weather",lvl:"Intermediate"},
+  {id:"tw13",bs:"hladno",en:"cold",cat:"Time & Weather",lvl:"Beginner"},
+  {id:"tw14",bs:"Koliko je sati?",en:"What time is it?",cat:"Time & Weather",lvl:"Intermediate"},
+  // shopping & money
+  {id:"sh1",bs:"novac",en:"money",cat:"Shopping & Money",lvl:"Beginner"},
+  {id:"sh2",bs:"prodavnica",en:"store",cat:"Shopping & Money",lvl:"Beginner"},
+  {id:"sh3",bs:"kupiti",en:"to buy",cat:"Shopping & Money",lvl:"Beginner"},
+  {id:"sh4",bs:"jeftino",en:"cheap",cat:"Shopping & Money",lvl:"Intermediate"},
+  {id:"sh5",bs:"skupo",en:"expensive",cat:"Shopping & Money",lvl:"Intermediate"},
+  {id:"sh6",bs:"račun",en:"receipt / bill",cat:"Shopping & Money",lvl:"Intermediate"},
+  {id:"sh7",bs:"Mogu li platiti karticom?",en:"Can I pay by card?",cat:"Shopping & Money",lvl:"Intermediate"},
+  {id:"sh8",bs:"Samo gotovina",en:"Cash only",cat:"Shopping & Money",lvl:"Intermediate"},
+  // directions
+  {id:"dir1",bs:"lijevo",en:"left",cat:"Directions",lvl:"Beginner"},
+  {id:"dir2",bs:"desno",en:"right",cat:"Directions",lvl:"Beginner"},
+  {id:"dir3",bs:"pravo",en:"straight",cat:"Directions",lvl:"Beginner"},
+  {id:"dir4",bs:"blizu",en:"near",cat:"Directions",lvl:"Beginner"},
+  {id:"dir5",bs:"daleko",en:"far",cat:"Directions",lvl:"Beginner"},
+  {id:"dir6",bs:"grad",en:"city",cat:"Directions",lvl:"Beginner"},
+  {id:"dir7",bs:"ulica",en:"street",cat:"Directions",lvl:"Beginner"},
+  {id:"dir8",bs:"Kako da dođem do...?",en:"How do I get to...?",cat:"Directions",lvl:"Intermediate"},
+  {id:"dir9",bs:"Idi pravo",en:"Go straight",cat:"Directions",lvl:"Intermediate"},
+  // restaurant
+  {id:"re1",bs:"restoran",en:"restaurant",cat:"Restaurant",lvl:"Beginner"},
+  {id:"re2",bs:"meni",en:"menu",cat:"Restaurant",lvl:"Beginner"},
+  {id:"re3",bs:"konobar",en:"waiter",cat:"Restaurant",lvl:"Beginner"},
+  {id:"re4",bs:"Mogu li dobiti meni?",en:"Can I get the menu?",cat:"Restaurant",lvl:"Intermediate"},
+  {id:"re5",bs:"Ja bih...",en:"I would like...",cat:"Restaurant",lvl:"Intermediate"},
+  {id:"re6",bs:"Račun, molim",en:"The bill, please",cat:"Restaurant",lvl:"Intermediate"},
+  {id:"re7",bs:"Prijatno!",en:"Enjoy your meal!",cat:"Restaurant",lvl:"Beginner"},
+  {id:"re8",bs:"gladan",en:"hungry",cat:"Restaurant",lvl:"Beginner"},
+  {id:"re9",bs:"žedan",en:"thirsty",cat:"Restaurant",lvl:"Beginner"},
+  // emotions
+  {id:"em1",bs:"sretan",en:"happy",cat:"Emotions",lvl:"Beginner"},
+  {id:"em2",bs:"tužan",en:"sad",cat:"Emotions",lvl:"Beginner"},
+  {id:"em3",bs:"ljut",en:"angry",cat:"Emotions",lvl:"Beginner"},
+  {id:"em4",bs:"umoran",en:"tired",cat:"Emotions",lvl:"Beginner"},
+  {id:"em5",bs:"uzbuđen",en:"excited",cat:"Emotions",lvl:"Intermediate"},
+  {id:"em6",bs:"nervozan",en:"nervous",cat:"Emotions",lvl:"Intermediate"},
+  {id:"em7",bs:"Kako se osjećaš?",en:"How do you feel?",cat:"Emotions",lvl:"Intermediate"},
+  // colors
+  {id:"co1",bs:"crven",en:"red",cat:"Colors",lvl:"Beginner"},
+  {id:"co2",bs:"plav",en:"blue",cat:"Colors",lvl:"Beginner"},
+  {id:"co3",bs:"žut",en:"yellow",cat:"Colors",lvl:"Beginner"},
+  {id:"co4",bs:"zelen",en:"green",cat:"Colors",lvl:"Beginner"},
+  {id:"co5",bs:"crn",en:"black",cat:"Colors",lvl:"Beginner"},
+  {id:"co6",bs:"bijel",en:"white",cat:"Colors",lvl:"Beginner"},
+  {id:"co7",bs:"narandžast",en:"orange",cat:"Colors",lvl:"Beginner"},
+  {id:"co8",bs:"ljubičast",en:"purple",cat:"Colors",lvl:"Beginner"},
+  // body & health
+  {id:"bh1",bs:"glava",en:"head",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh2",bs:"ruka",en:"hand / arm",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh3",bs:"noga",en:"leg / foot",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh4",bs:"oko",en:"eye",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh5",bs:"srce",en:"heart",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh6",bs:"Ne osjećam se dobro",en:"I don't feel well",cat:"Body & Health",lvl:"Intermediate"},
+  {id:"bh7",bs:"doktor",en:"doctor",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh8",bs:"bolnica",en:"hospital",cat:"Body & Health",lvl:"Beginner"},
+  {id:"bh9",bs:"Boli me glava",en:"My head hurts",cat:"Body & Health",lvl:"Intermediate"},
+  // adjectives
+  {id:"aj1",bs:"dobar",en:"good",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj2",bs:"loš",en:"bad",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj3",bs:"velik",en:"big",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj4",bs:"mali",en:"small",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj5",bs:"nov",en:"new",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj6",bs:"star",en:"old",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj7",bs:"lijep",en:"beautiful",cat:"Adjectives",lvl:"Beginner"},
+  {id:"aj8",bs:"brz",en:"fast",cat:"Adjectives",lvl:"Intermediate"},
+  {id:"aj9",bs:"spor",en:"slow",cat:"Adjectives",lvl:"Intermediate"},
+  {id:"aj10",bs:"težak",en:"difficult",cat:"Adjectives",lvl:"Intermediate"},
+  // connectors (fluency-level glue words)
+  {id:"cn1",bs:"i",en:"and",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn2",bs:"ili",en:"or",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn3",bs:"ali",en:"but",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn4",bs:"zato što",en:"because",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn5",bs:"iako",en:"although",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn6",bs:"međutim",en:"however",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn7",bs:"takođe",en:"also",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn8",bs:"ipak",en:"still / after all",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn9",bs:"zapravo",en:"actually",cat:"Connectors",lvl:"Advanced"},
+  {id:"cn10",bs:"na primjer",en:"for example",cat:"Connectors",lvl:"Advanced"},
+  // idioms & expressions
+  {id:"id1",bs:"Nema veze",en:"It doesn't matter / never mind",cat:"Idioms",lvl:"Advanced"},
+  {id:"id2",bs:"Bolje ikad nego nikad",en:"Better late than never",cat:"Idioms",lvl:"Advanced"},
+  {id:"id3",bs:"Ko rano rani, dvije sreće grabi",en:"The early bird catches the worm",cat:"Idioms",lvl:"Advanced"},
+  // months
+  {id:"mo1",bs:"januar",en:"January",cat:"Months",lvl:"Beginner"},
+  {id:"mo2",bs:"februar",en:"February",cat:"Months",lvl:"Beginner"},
+  {id:"mo3",bs:"mart",en:"March",cat:"Months",lvl:"Beginner"},
+  {id:"mo4",bs:"april",en:"April",cat:"Months",lvl:"Beginner"},
+  {id:"mo5",bs:"maj",en:"May",cat:"Months",lvl:"Beginner"},
+  {id:"mo6",bs:"juni",en:"June",cat:"Months",lvl:"Beginner"},
+  {id:"mo7",bs:"juli",en:"July",cat:"Months",lvl:"Beginner"},
+  {id:"mo8",bs:"avgust",en:"August",cat:"Months",lvl:"Beginner"},
+  {id:"mo9",bs:"septembar",en:"September",cat:"Months",lvl:"Beginner"},
+  {id:"mo10",bs:"oktobar",en:"October",cat:"Months",lvl:"Beginner"},
+  {id:"mo11",bs:"novembar",en:"November",cat:"Months",lvl:"Beginner"},
+  {id:"mo12",bs:"decembar",en:"December",cat:"Months",lvl:"Beginner"},
+  // pronouns
+  {id:"pn1",bs:"ja",en:"I",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn2",bs:"ti",en:"you (informal)",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn3",bs:"on",en:"he",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn4",bs:"ona",en:"she",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn5",bs:"ono",en:"it",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn6",bs:"mi",en:"we",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn7",bs:"vi",en:"you (plural/formal)",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn8",bs:"oni",en:"they (masc.)",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn9",bs:"one",en:"they (fem.)",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn10",bs:"moj",en:"my / mine",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn11",bs:"tvoj",en:"your / yours",cat:"Pronouns",lvl:"Beginner"},
+  {id:"pn12",bs:"njegov",en:"his",cat:"Pronouns",lvl:"Beginner"},
+  // prepositions
+  {id:"pp1",bs:"u",en:"in",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp2",bs:"na",en:"on",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp3",bs:"sa",en:"with",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp4",bs:"bez",en:"without",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp5",bs:"ispod",en:"under",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp6",bs:"iznad",en:"above",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp7",bs:"pored",en:"next to / beside",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp8",bs:"između",en:"between",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp9",bs:"kroz",en:"through",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp10",bs:"prema",en:"toward",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp11",bs:"do",en:"to / until",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp12",bs:"od",en:"from",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp13",bs:"za",en:"for",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp14",bs:"protiv",en:"against",cat:"Prepositions",lvl:"Intermediate"},
+  {id:"pp15",bs:"oko",en:"around / about",cat:"Prepositions",lvl:"Intermediate"},
+  // common verbs expanded
+  {id:"cv1",bs:"moći / mogu",en:"to be able to / I can",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv2",bs:"morati / moram",en:"to have to / I must",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv3",bs:"željeti / želim",en:"to wish / I wish",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv4",bs:"voljeti / volim",en:"to love / I love",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv5",bs:"misliti / mislim",en:"to think / I think",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv6",bs:"reći / kažem",en:"to say / I say",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv7",bs:"pitati / pitam",en:"to ask / I ask",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv8",bs:"odgovoriti / odgovaram",en:"to answer / I answer",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv9",bs:"čuti / čujem",en:"to hear / I hear",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv10",bs:"gledati / gledam",en:"to watch / I watch",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv11",bs:"slušati / slušam",en:"to listen / I listen",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv12",bs:"čitati / čitam",en:"to read / I read",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv13",bs:"pisati / pišem",en:"to write / I write",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv14",bs:"kupovati / kupujem",en:"to shop / I shop",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv15",bs:"prodavati / prodajem",en:"to sell / I sell",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv16",bs:"spavati / spavam",en:"to sleep / I sleep",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv17",bs:"ustati / ustanem",en:"to get up / I get up",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv18",bs:"sjesti / sjednem",en:"to sit down / I sit down",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv19",bs:"stajati / stojim",en:"to stand / I stand",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv20",bs:"trčati / trčim",en:"to run / I run",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv21",bs:"hodati / hodam",en:"to walk / I walk",cat:"More Verbs",lvl:"Beginner"},
+  {id:"cv22",bs:"voziti / vozim",en:"to drive / I drive",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv23",bs:"letjeti / letim",en:"to fly / I fly",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv24",bs:"plivati / plivam",en:"to swim / I swim",cat:"More Verbs",lvl:"Intermediate"},
+  {id:"cv25",bs:"igrati / igram",en:"to play / I play",cat:"More Verbs",lvl:"Beginner"},
+  // adverbs
+  {id:"av1",bs:"vrlo",en:"very",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av2",bs:"jako",en:"very / strongly",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av3",bs:"malo",en:"a little",cat:"Adverbs",lvl:"Beginner"},
+  {id:"av4",bs:"mnogo",en:"a lot / much",cat:"Adverbs",lvl:"Beginner"},
+  {id:"av5",bs:"uvijek",en:"always",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av6",bs:"nikad",en:"never",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av7",bs:"ponekad",en:"sometimes",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av8",bs:"često",en:"often",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av9",bs:"rijetko",en:"rarely",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av10",bs:"odmah",en:"right away",cat:"Adverbs",lvl:"Intermediate"},
+  {id:"av11",bs:"polako",en:"slowly",cat:"Adverbs",lvl:"Beginner"},
+  {id:"av12",bs:"brzo",en:"quickly",cat:"Adverbs",lvl:"Beginner"},
+  // clothing
+  {id:"cl1",bs:"odjeća",en:"clothes",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl2",bs:"košulja",en:"shirt",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl3",bs:"majica",en:"t-shirt",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl4",bs:"pantalone",en:"pants",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl5",bs:"suknja",en:"skirt",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl6",bs:"haljina",en:"dress",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl7",bs:"jakna",en:"jacket",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl8",bs:"kaput",en:"coat",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl9",bs:"cipele",en:"shoes",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl10",bs:"čarape",en:"socks",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl11",bs:"kapa",en:"hat",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl12",bs:"rukavice",en:"gloves",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl13",bs:"pojas",en:"belt",cat:"Clothing",lvl:"Intermediate"},
+  {id:"cl14",bs:"torba",en:"bag",cat:"Clothing",lvl:"Beginner"},
+  {id:"cl15",bs:"ručni sat",en:"wristwatch",cat:"Clothing",lvl:"Intermediate"},
+  // house & home
+  {id:"ho1",bs:"kuća",en:"house",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho2",bs:"stan",en:"apartment",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho3",bs:"soba",en:"room",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho4",bs:"kuhinja",en:"kitchen",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho5",bs:"kupatilo",en:"bathroom",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho6",bs:"spavaća soba",en:"bedroom",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho7",bs:"dnevna soba",en:"living room",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho8",bs:"vrata",en:"door",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho9",bs:"prozor",en:"window",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho10",bs:"krov",en:"roof",cat:"House & Home",lvl:"Intermediate"},
+  {id:"ho11",bs:"pod",en:"floor",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho12",bs:"zid",en:"wall",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho13",bs:"sto",en:"table",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho14",bs:"stolica",en:"chair",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho15",bs:"krevet",en:"bed",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho16",bs:"ormar",en:"closet / wardrobe",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho17",bs:"ključ",en:"key",cat:"House & Home",lvl:"Beginner"},
+  {id:"ho18",bs:"garaža",en:"garage",cat:"House & Home",lvl:"Intermediate"},
+  // kitchen & cooking
+  {id:"kc1",bs:"tanjir",en:"plate",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc2",bs:"čaša",en:"glass (cup)",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc3",bs:"kašika",en:"spoon",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc4",bs:"viljuška",en:"fork",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc5",bs:"nož",en:"knife",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc6",bs:"lonac",en:"pot",cat:"Kitchen & Cooking",lvl:"Intermediate"},
+  {id:"kc7",bs:"tava",en:"pan",cat:"Kitchen & Cooking",lvl:"Intermediate"},
+  {id:"kc8",bs:"pećnica",en:"oven",cat:"Kitchen & Cooking",lvl:"Intermediate"},
+  {id:"kc9",bs:"frižider",en:"refrigerator",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc10",bs:"kuhati / kuham",en:"to cook / I cook",cat:"Kitchen & Cooking",lvl:"Beginner"},
+  {id:"kc11",bs:"peći / pečem",en:"to bake / I bake",cat:"Kitchen & Cooking",lvl:"Intermediate"},
+  {id:"kc12",bs:"rezati / režem",en:"to cut / I cut",cat:"Kitchen & Cooking",lvl:"Intermediate"},
+  // nature & environment
+  {id:"na1",bs:"priroda",en:"nature",cat:"Nature",lvl:"Beginner"},
+  {id:"na2",bs:"drvo",en:"tree",cat:"Nature",lvl:"Beginner"},
+  {id:"na3",bs:"cvijet",en:"flower",cat:"Nature",lvl:"Beginner"},
+  {id:"na4",bs:"trava",en:"grass",cat:"Nature",lvl:"Beginner"},
+  {id:"na5",bs:"planina",en:"mountain",cat:"Nature",lvl:"Beginner"},
+  {id:"na6",bs:"rijeka",en:"river",cat:"Nature",lvl:"Beginner"},
+  {id:"na7",bs:"jezero",en:"lake",cat:"Nature",lvl:"Beginner"},
+  {id:"na8",bs:"more",en:"sea",cat:"Nature",lvl:"Beginner"},
+  {id:"na9",bs:"šuma",en:"forest",cat:"Nature",lvl:"Beginner"},
+  {id:"na10",bs:"nebo",en:"sky",cat:"Nature",lvl:"Beginner"},
+  {id:"na11",bs:"zvijezda",en:"star",cat:"Nature",lvl:"Beginner"},
+  {id:"na12",bs:"mjesec",en:"moon / month",cat:"Nature",lvl:"Beginner"},
+  {id:"na13",bs:"sunce",en:"sun",cat:"Nature",lvl:"Beginner"},
+  {id:"na14",bs:"kamen",en:"stone",cat:"Nature",lvl:"Beginner"},
+  {id:"na15",bs:"pijesak",en:"sand",cat:"Nature",lvl:"Intermediate"},
+  {id:"na16",bs:"vjetar",en:"wind",cat:"Nature",lvl:"Beginner"},
+  {id:"na17",bs:"snijeg",en:"snow",cat:"Nature",lvl:"Beginner"},
+  {id:"na18",bs:"kiša",en:"rain",cat:"Nature",lvl:"Beginner"},
+  // animals
+  {id:"an1",bs:"pas",en:"dog",cat:"Animals",lvl:"Beginner"},
+  {id:"an2",bs:"mačka",en:"cat",cat:"Animals",lvl:"Beginner"},
+  {id:"an3",bs:"ptica",en:"bird",cat:"Animals",lvl:"Beginner"},
+  {id:"an4",bs:"riba",en:"fish",cat:"Animals",lvl:"Beginner"},
+  {id:"an5",bs:"konj",en:"horse",cat:"Animals",lvl:"Beginner"},
+  {id:"an6",bs:"krava",en:"cow",cat:"Animals",lvl:"Beginner"},
+  {id:"an7",bs:"ovca",en:"sheep",cat:"Animals",lvl:"Beginner"},
+  {id:"an8",bs:"svinja",en:"pig",cat:"Animals",lvl:"Beginner"},
+  {id:"an9",bs:"koza",en:"goat",cat:"Animals",lvl:"Beginner"},
+  {id:"an10",bs:"kokoška",en:"chicken (hen)",cat:"Animals",lvl:"Beginner"},
+  {id:"an11",bs:"miš",en:"mouse",cat:"Animals",lvl:"Beginner"},
+  {id:"an12",bs:"zec",en:"rabbit",cat:"Animals",lvl:"Beginner"},
+  {id:"an13",bs:"medvjed",en:"bear",cat:"Animals",lvl:"Beginner"},
+  {id:"an14",bs:"vuk",en:"wolf",cat:"Animals",lvl:"Intermediate"},
+  {id:"an15",bs:"lisica",en:"fox",cat:"Animals",lvl:"Intermediate"},
+  {id:"an16",bs:"lav",en:"lion",cat:"Animals",lvl:"Beginner"},
+  {id:"an17",bs:"majmun",en:"monkey",cat:"Animals",lvl:"Beginner"},
+  {id:"an18",bs:"slon",en:"elephant",cat:"Animals",lvl:"Beginner"},
+  // transportation
+  {id:"tr1",bs:"auto",en:"car",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr2",bs:"autobus",en:"bus",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr3",bs:"voz",en:"train",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr4",bs:"avion",en:"airplane",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr5",bs:"brod",en:"boat / ship",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr6",bs:"bicikl",en:"bicycle",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr7",bs:"taksi",en:"taxi",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr8",bs:"aerodrom",en:"airport",cat:"Transportation",lvl:"Intermediate"},
+  {id:"tr9",bs:"stanica",en:"station",cat:"Transportation",lvl:"Intermediate"},
+  {id:"tr10",bs:"karta",en:"ticket",cat:"Transportation",lvl:"Intermediate"},
+  {id:"tr11",bs:"vozač",en:"driver",cat:"Transportation",lvl:"Intermediate"},
+  {id:"tr12",bs:"put",en:"road / trip",cat:"Transportation",lvl:"Beginner"},
+  {id:"tr13",bs:"saobraćaj",en:"traffic",cat:"Transportation",lvl:"Advanced"},
+  {id:"tr14",bs:"parking",en:"parking",cat:"Transportation",lvl:"Intermediate"},
+  // professions
+  {id:"pf1",bs:"učitelj",en:"teacher",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf2",bs:"inženjer",en:"engineer",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf3",bs:"advokat",en:"lawyer",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf4",bs:"policajac",en:"police officer",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf5",bs:"vatrogasac",en:"firefighter",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf6",bs:"kuvar",en:"cook / chef",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf7",bs:"pilot",en:"pilot",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf8",bs:"farmer",en:"farmer",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf9",bs:"umjetnik",en:"artist",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf10",bs:"muzičar",en:"musician",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf11",bs:"pisac",en:"writer",cat:"Professions",lvl:"Intermediate"},
+  {id:"pf12",bs:"novinar",en:"journalist",cat:"Professions",lvl:"Advanced"},
+  {id:"pf13",bs:"student",en:"student",cat:"Professions",lvl:"Beginner"},
+  {id:"pf14",bs:"radnik",en:"worker",cat:"Professions",lvl:"Intermediate"},
+  // school & education
+  {id:"sc1",bs:"škola",en:"school",cat:"School",lvl:"Beginner"},
+  {id:"sc2",bs:"univerzitet",en:"university",cat:"School",lvl:"Beginner"},
+  {id:"sc3",bs:"učionica",en:"classroom",cat:"School",lvl:"Intermediate"},
+  {id:"sc4",bs:"knjiga",en:"book",cat:"School",lvl:"Beginner"},
+  {id:"sc5",bs:"sveska",en:"notebook",cat:"School",lvl:"Beginner"},
+  {id:"sc6",bs:"olovka",en:"pencil / pen",cat:"School",lvl:"Beginner"},
+  {id:"sc7",bs:"papir",en:"paper",cat:"School",lvl:"Beginner"},
+  {id:"sc8",bs:"test",en:"test",cat:"School",lvl:"Beginner"},
+  {id:"sc9",bs:"ocjena",en:"grade",cat:"School",lvl:"Intermediate"},
+  {id:"sc10",bs:"profesor",en:"professor",cat:"School",lvl:"Intermediate"},
+  {id:"sc11",bs:"učenik",en:"pupil / student",cat:"School",lvl:"Intermediate"},
+  {id:"sc12",bs:"lekcija",en:"lesson",cat:"School",lvl:"Intermediate"},
+  {id:"sc13",bs:"domaći zadatak",en:"homework",cat:"School",lvl:"Intermediate"},
+  {id:"sc14",bs:"ispit",en:"exam",cat:"School",lvl:"Intermediate"},
+  // sports & hobbies
+  {id:"sp1",bs:"sport",en:"sport",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp2",bs:"fudbal",en:"soccer",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp3",bs:"košarka",en:"basketball",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp4",bs:"tenis",en:"tennis",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp5",bs:"plivanje",en:"swimming",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp6",bs:"trčanje",en:"running",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp7",bs:"muzika",en:"music",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp8",bs:"ples",en:"dance",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp9",bs:"čitanje",en:"reading",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp10",bs:"slikanje",en:"painting",cat:"Sports & Hobbies",lvl:"Intermediate"},
+  {id:"sp11",bs:"pjevanje",en:"singing",cat:"Sports & Hobbies",lvl:"Intermediate"},
+  {id:"sp12",bs:"putovanje",en:"traveling",cat:"Sports & Hobbies",lvl:"Beginner"},
+  {id:"sp13",bs:"fotografija",en:"photography",cat:"Sports & Hobbies",lvl:"Intermediate"},
+  // technology & communication
+  {id:"tc1",bs:"telefon",en:"phone",cat:"Technology",lvl:"Beginner"},
+  {id:"tc2",bs:"kompjuter",en:"computer",cat:"Technology",lvl:"Beginner"},
+  {id:"tc3",bs:"internet",en:"internet",cat:"Technology",lvl:"Beginner"},
+  {id:"tc4",bs:"email",en:"email",cat:"Technology",lvl:"Beginner"},
+  {id:"tc5",bs:"poruka",en:"message",cat:"Technology",lvl:"Beginner"},
+  {id:"tc6",bs:"aplikacija",en:"app",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc7",bs:"ekran",en:"screen",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc8",bs:"baterija",en:"battery",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc9",bs:"kamera",en:"camera",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc10",bs:"zvati / zovem",en:"to call / I call",cat:"Technology",lvl:"Beginner"},
+  {id:"tc11",bs:"poslati / šaljem",en:"to send / I send",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc12",bs:"preuzeti / preuzmem",en:"to download / I download",cat:"Technology",lvl:"Advanced"},
+  {id:"tc13",bs:"štampati / štampam",en:"to print / I print",cat:"Technology",lvl:"Intermediate"},
+  {id:"tc14",bs:"wifi",en:"wifi",cat:"Technology",lvl:"Beginner"},
+  // travel & hotel
+  {id:"tv1",bs:"hotel",en:"hotel",cat:"Travel & Hotel",lvl:"Beginner"},
+  {id:"tv2",bs:"rezervacija",en:"reservation",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv3",bs:"pasoš",en:"passport",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv4",bs:"viza",en:"visa",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv5",bs:"kofer",en:"suitcase",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv6",bs:"mapa",en:"map",cat:"Travel & Hotel",lvl:"Beginner"},
+  {id:"tv7",bs:"turist",en:"tourist",cat:"Travel & Hotel",lvl:"Beginner"},
+  {id:"tv8",bs:"izlet",en:"excursion / trip",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv9",bs:"plaža",en:"beach",cat:"Travel & Hotel",lvl:"Beginner"},
+  {id:"tv10",bs:"odmor",en:"vacation / rest",cat:"Travel & Hotel",lvl:"Beginner"},
+  {id:"tv11",bs:"let",en:"flight",cat:"Travel & Hotel",lvl:"Intermediate"},
+  {id:"tv12",bs:"prtljag",en:"luggage",cat:"Travel & Hotel",lvl:"Intermediate"},
+  // banking & post
+  {id:"bp1",bs:"banka",en:"bank",cat:"Banking & Post",lvl:"Intermediate"},
+  {id:"bp2",bs:"pošta",en:"post office",cat:"Banking & Post",lvl:"Intermediate"},
+  {id:"bp3",bs:"pismo",en:"letter",cat:"Banking & Post",lvl:"Beginner"},
+  {id:"bp4",bs:"paket",en:"package",cat:"Banking & Post",lvl:"Intermediate"},
+  {id:"bp5",bs:"marka",en:"stamp",cat:"Banking & Post",lvl:"Intermediate"},
+  {id:"bp6",bs:"kusur",en:"change (money)",cat:"Banking & Post",lvl:"Advanced"},
+  {id:"bp7",bs:"kredit",en:"loan / credit",cat:"Banking & Post",lvl:"Advanced"},
+  {id:"bp8",bs:"ušteda",en:"savings",cat:"Banking & Post",lvl:"Advanced"},
+  {id:"bp9",bs:"bankomat",en:"ATM",cat:"Banking & Post",lvl:"Intermediate"},
+  {id:"bp10",bs:"potpis",en:"signature",cat:"Banking & Post",lvl:"Advanced"},
+  // common exclamations
+  {id:"ex1",bs:"Bravo!",en:"Well done!",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex2",bs:"Šteta!",en:"What a shame / too bad!",cat:"Exclamations",lvl:"Intermediate"},
+  {id:"ex3",bs:"Pazi!",en:"Watch out!",cat:"Exclamations",lvl:"Intermediate"},
+  {id:"ex4",bs:"Hajde!",en:"Come on! / Let's go!",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex5",bs:"Stvarno?",en:"Really?",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex6",bs:"Naravno da!",en:"Of course!",cat:"Exclamations",lvl:"Intermediate"},
+  {id:"ex7",bs:"O moj Bože!",en:"Oh my God!",cat:"Exclamations",lvl:"Intermediate"},
+  {id:"ex8",bs:"Čekaj!",en:"Wait!",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex9",bs:"Gle!",en:"Look!",cat:"Exclamations",lvl:"Intermediate"},
+  {id:"ex10",bs:"Uf!",en:"Ugh! / Phew!",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex11",bs:"Super!",en:"Awesome!",cat:"Exclamations",lvl:"Beginner"},
+  {id:"ex12",bs:"Zaboga!",en:"For heaven's sake!",cat:"Exclamations",lvl:"Advanced"},
+  // opposites & quantities
+  {id:"oq1",bs:"puno",en:"a lot / full",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq2",bs:"sve",en:"everything / all",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq3",bs:"ništa",en:"nothing",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq4",bs:"nešto",en:"something",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq5",bs:"niko",en:"nobody",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq6",bs:"neko",en:"somebody",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq7",bs:"svako",en:"everybody / each",cat:"Quantities",lvl:"Intermediate"},
+  {id:"oq8",bs:"nikada",en:"never (ever)",cat:"Quantities",lvl:"Intermediate"},
+  {id:"oq9",bs:"ovdje",en:"here",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq10",bs:"tamo",en:"there",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq11",bs:"gore",en:"up / upstairs",cat:"Quantities",lvl:"Beginner"},
+  {id:"oq12",bs:"dole",en:"down / downstairs",cat:"Quantities",lvl:"Beginner"},
+  // seasons
+  {id:"se1",bs:"proljeće",en:"spring",cat:"Seasons",lvl:"Beginner"},
+  {id:"se2",bs:"ljeto",en:"summer",cat:"Seasons",lvl:"Beginner"},
+  {id:"se3",bs:"jesen",en:"autumn / fall",cat:"Seasons",lvl:"Beginner"},
+  {id:"se4",bs:"zima",en:"winter",cat:"Seasons",lvl:"Beginner"},
+  // emergency phrases
+  {id:"ep1",bs:"Upomoć!",en:"Help!",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep2",bs:"Pozovite hitnu pomoć",en:"Call an ambulance",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep3",bs:"policija",en:"police",cat:"Emergency",lvl:"Intermediate"},
+  {id:"ep4",bs:"Vatra!",en:"Fire!",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep5",bs:"Izgubio/la sam se",en:"I'm lost",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep6",bs:"Treba mi pomoć",en:"I need help",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep7",bs:"opasnost",en:"danger",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep8",bs:"nesreća",en:"accident",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep9",bs:"lopov",en:"thief",cat:"Emergency",lvl:"Advanced"},
+  {id:"ep10",bs:"Pozovite policiju",en:"Call the police",cat:"Emergency",lvl:"Advanced"},
+  // everyday objects
+  {id:"eo1",bs:"novine",en:"newspaper",cat:"Everyday Objects",lvl:"Intermediate"},
+  {id:"eo2",bs:"časopis",en:"magazine",cat:"Everyday Objects",lvl:"Intermediate"},
+  {id:"eo3",bs:"poklon",en:"gift",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo4",bs:"iznenađenje",en:"surprise",cat:"Everyday Objects",lvl:"Intermediate"},
+  {id:"eo5",bs:"ogledalo",en:"mirror",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo6",bs:"sapun",en:"soap",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo7",bs:"peškir",en:"towel",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo8",bs:"pasta za zube",en:"toothpaste",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo9",bs:"šampon",en:"shampoo",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo10",bs:"makaze",en:"scissors",cat:"Everyday Objects",lvl:"Intermediate"},
+  {id:"eo11",bs:"flašica",en:"small bottle",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo12",bs:"kutija",en:"box",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo13",bs:"vreća",en:"sack / bag",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo14",bs:"svijeća",en:"candle",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo15",bs:"kišobran",en:"umbrella",cat:"Everyday Objects",lvl:"Beginner"},
+  {id:"eo16",bs:"naočale",en:"glasses",cat:"Everyday Objects",lvl:"Beginner"},
+  // more adjectives (opposites)
+  {id:"ma1",bs:"visok",en:"tall",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma2",bs:"nizak",en:"short / low",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma3",bs:"debeo",en:"fat / thick",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma4",bs:"mršav",en:"thin",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma5",bs:"jak",en:"strong",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma6",bs:"slab",en:"weak",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma7",bs:"čist",en:"clean",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma8",bs:"prljav",en:"dirty",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma9",bs:"pun",en:"full",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma10",bs:"prazan",en:"empty",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma11",bs:"tih",en:"quiet",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma12",bs:"glasan",en:"loud",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma13",bs:"mlad",en:"young",cat:"More Adjectives",lvl:"Beginner"},
+  {id:"ma14",bs:"pametan",en:"smart",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma15",bs:"glup",en:"stupid",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma16",bs:"bogat",en:"rich",cat:"More Adjectives",lvl:"Intermediate"},
+  {id:"ma17",bs:"siromašan",en:"poor",cat:"More Adjectives",lvl:"Advanced"},
+];
+
+const SENTENCES = [
+  {en:"I am good.", bs:["Ja","sam","dobro."]},
+  {en:"What is your name?", bs:["Kako","se","zoveš?"]},
+  {en:"My name is Ayden.", bs:["Zovem","se","Ayden."]},
+  {en:"I am from America.", bs:["Ja","sam","iz","Amerike."]},
+  {en:"I love coffee.", bs:["Volim","kafu."]},
+  {en:"Where is my family?", bs:["Gdje","je","moja","porodica?"]},
+  {en:"He goes to school.", bs:["On","ide","u","školu."]},
+  {en:"We eat bread.", bs:["Mi","jedemo","hljeb."]},
+  {en:"She speaks English.", bs:["Ona","govori","engleski."]},
+  {en:"I want water, please.", bs:["Hoću","vodu,","molim."]},
+  {en:"How much does this cost?", bs:["Koliko","košta","ovo?"]},
+  {en:"I don't understand you.", bs:["Ne","razumijem","tebe."]},
+  {en:"I see my brother.", bs:["Vidim","mog","brata."]},
+  {en:"Today is Saturday.", bs:["Danas","je","subota."]},
+  {en:"I love my family.", bs:["Volim","svoju","porodicu."]},
+  {en:"I'm glad to see you.", bs:["Drago","mi","je","da","te","vidim."]},
+  {en:"What are you doing tonight?", bs:["Šta","radiš","večeras?"]},
+  {en:"Do you want coffee?", bs:["Hoćeš","li","kafu?"]},
+  {en:"I don't have time today.", bs:["Nemam","vremena","danas."]},
+  {en:"See you tomorrow.", bs:["Vidimo","se","sutra."]},
+  {en:"This is my friend.", bs:["Ovo","je","moj","prijatelj."]},
+  {en:"Where will we eat tonight?", bs:["Gdje","ćemo","jesti","večeras?"]},
+  {en:"Please help me.", bs:["Molim","te,","pomozi","mi."]},
+  {en:"He works every day.", bs:["On","radi","svaki","dan."]},
+  {en:"I am learning the Bosnian language.", bs:["Ja","učim","bosanski","jezik."]},
+];
+
+/* ============ STATE ============ */
+let srsState = {};       // { cardId: { box, dueAt } }
+let stats = { streak:0, lastVisit:null, totalReviews:0, sentencesCompleted:0, todayReviews:0 };
+let currentCategory = "All";
+let currentLevel = "All";
+let currentCard = null;
+let revealed = false;
+let sentenceIdx = 0;
+let currentAnswer = [];
+let currentBankWords = [];
+const DAY_MS = 86400000;
+const BOX_INTERVAL_DAYS = {1:0, 2:1, 3:2, 4:4, 5:8};
+const DAILY_GOAL = 15;
+
+/* ============ STORAGE ============ */
+async function loadState(){
+  try{
+    const r = await window.storage.get('srs-state');
+    if(r && r.value) srsState = JSON.parse(r.value);
+  }catch(e){ srsState = {}; }
+  try{
+    const r2 = await window.storage.get('progress-stats');
+    if(r2 && r2.value) stats = JSON.parse(r2.value);
+  }catch(e){ /* defaults */ }
+
+  // init any missing cards
+  VOCAB.forEach(v=>{
+    if(!srsState[v.id]) srsState[v.id] = { box:1, dueAt:0 };
+  });
+
+  // streak logic
+  const today = new Date().toDateString();
+  if(stats.lastVisit !== today){
+    const y = new Date(Date.now()-DAY_MS).toDateString();
+    stats.streak = (stats.lastVisit === y) ? stats.streak + 1 : (stats.lastVisit ? 1 : 1);
+    stats.lastVisit = today;
+    stats.todayReviews = 0;
+    saveStats();
+  }
+  saveSrs();
+}
+async function saveSrs(){
+  try{ await window.storage.set('srs-state', JSON.stringify(srsState)); }catch(e){}
+}
+async function saveStats(){
+  try{ await window.storage.set('progress-stats', JSON.stringify(stats)); }catch(e){}
+}
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    if(btn.dataset.view==='progress') renderProgress();
+    if(btn.dataset.view==='dictionary') renderDictionary();
+    if(btn.dataset.view==='learn') renderPath();
+  });
+});
+
+/* ============ REVIEW SEGMENTED CONTROL ============ */
+document.querySelectorAll('.seg-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const showWords = btn.dataset.seg === 'words';
+    document.getElementById('reviewWords').style.display = showWords ? 'block' : 'none';
+    document.getElementById('reviewSentences').style.display = showWords ? 'none' : 'block';
+  });
+});
+
+/* ============ FLASHCARDS ============ */
+function populateCategories(){
+  const cats = ["All", ...new Set(VOCAB.map(v=>v.cat))];
+  const sel = document.getElementById('category');
+  sel.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.addEventListener('change', ()=>{ currentCategory = sel.value; nextCard(); });
+
+  document.getElementById('levelFilter').addEventListener('change', (e)=>{
+    currentLevel = e.target.value; nextCard();
+  });
+}
+
+function dueCards(){
+  const now = Date.now();
+  return VOCAB.filter(v=>{
+    if(currentCategory!=="All" && v.cat!==currentCategory) return false;
+    if(currentLevel!=="All" && v.lvl!==currentLevel) return false;
+    return srsState[v.id].dueAt <= now;
+  });
+}
+
+function nextCard(){
+  revealed = false;
+  const pool = dueCards();
+  document.getElementById('dueCount').textContent = pool.length + " due";
+  const stage = document.getElementById('cardStage');
+  const again = document.getElementById('gradeAgain');
+  const good = document.getElementById('gradeGood');
+
+  if(pool.length===0){
+    currentCard = null;
+    again.disabled = true; good.disabled = true;
+    micBtn.disabled = true; micBtn.style.opacity = .35; micBtn.style.cursor='not-allowed';
+    stage.innerHTML = `<div class="empty-state"><span class="big">Sve gotovo za sada.</span>All caught up for now — come back later or switch category.</div>`;
+    pronResult.innerHTML = '';
+    return;
+  }
+  currentCard = pool[Math.floor(Math.random()*pool.length)];
+  again.disabled = false; good.disabled = false;
+  micBtn.disabled = false; micBtn.style.opacity = 1; micBtn.style.cursor='pointer';
+  renderCard();
+  resetPron();
+}
+
+function renderCard(){
+  const v = currentCard;
+  const box = srsState[v.id].box;
+  const dots = [1,2,3,4,5].map(n=>`<span class="${n<=box?'filled':''}"></span>`).join('');
+  document.getElementById('cardStage').innerHTML = `
+    <div class="flashcard ${revealed?'revealed':''}" id="flashcardEl">
+      <div class="box-indicator">${dots}</div>
+      <div class="cat-tag">${v.cat}</div>
+      <div class="front-word">${v.bs}</div>
+      <div class="back-word">${v.en}</div>
+      <div class="hint">${revealed ? '' : 'tap to reveal'}</div>
+    </div>`;
+  document.getElementById('flashcardEl').addEventListener('click', ()=>{
+    revealed = true;
+    renderCard();
+  });
+}
+
+function grade(correct){
+  if(!currentCard) return;
+  const s = srsState[currentCard.id];
+  if(correct){
+    s.box = Math.min(5, s.box+1);
+  } else {
+    s.box = 1;
+  }
+  s.dueAt = Date.now() + BOX_INTERVAL_DAYS[s.box]*DAY_MS;
+  stats.totalReviews++;
+  stats.todayReviews++;
+  saveSrs(); saveStats();
+  updatePot();
+  nextCard();
+}
+document.getElementById('gradeAgain').addEventListener('click', ()=>grade(false));
+document.getElementById('gradeGood').addEventListener('click', ()=>grade(true));
+
+/* ============ POT / STREAK VISUAL ============ */
+function updatePot(){
+  const pct = Math.min(1, stats.todayReviews / DAILY_GOAL);
+  const rect = document.getElementById('potFillRect');
+  const fillHeight = 26 * pct;
+  const y = 58 - fillHeight;
+  rect.setAttribute('y', y);
+  rect.setAttribute('height', fillHeight + 4);
+  document.getElementById('streakNum').textContent = stats.streak;
+}
+
+/* ============ SENTENCE BUILDER ============ */
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function loadSentence(){
+  const s = SENTENCES[sentenceIdx];
+  currentAnswer = [];
+  currentBankWords = shuffle(s.bs.map((w,i)=>({w, i})));
+  document.getElementById('sentenceCount').textContent = `Sentence ${sentenceIdx+1} of ${SENTENCES.length}`;
+  document.getElementById('sentencePrompt').textContent = s.en;
+  document.getElementById('sentenceFeedback').className = 'feedback';
+  renderSentenceUI();
+}
+
+function renderSentenceUI(){
+  document.getElementById('answerSlot').innerHTML = currentAnswer.map((item,idx)=>
+    `<span class="word-chip" data-idx="${idx}" data-zone="answer">${item.w}</span>`).join('');
+  document.getElementById('wordBank').innerHTML = currentBankWords.map((item,idx)=>
+    `<span class="word-chip" data-idx="${idx}" data-zone="bank">${item.w}</span>`).join('');
+
+  document.querySelectorAll('#answerSlot .word-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const idx = +chip.dataset.idx;
+      currentBankWords.push(currentAnswer[idx]);
+      currentAnswer.splice(idx,1);
+      renderSentenceUI();
+    });
+  });
+  document.querySelectorAll('#wordBank .word-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const idx = +chip.dataset.idx;
+      currentAnswer.push(currentBankWords[idx]);
+      currentBankWords.splice(idx,1);
+      renderSentenceUI();
+    });
+  });
+}
+
+document.getElementById('checkSentence').addEventListener('click', ()=>{
+  const s = SENTENCES[sentenceIdx];
+  const built = currentAnswer.map(a=>a.w).join(' ');
+  const target = s.bs.join(' ');
+  const fb = document.getElementById('sentenceFeedback');
+  if(built === target){
+    fb.textContent = "Tačno! Correct — nice work.";
+    fb.className = 'feedback show correct';
+    stats.sentencesCompleted++;
+    saveStats();
+    setTimeout(()=>{ sentenceIdx = (sentenceIdx+1) % SENTENCES.length; loadSentence(); }, 1100);
+  } else {
+    fb.textContent = `Not quite. Correct order: ${target}`;
+    fb.className = 'feedback show wrong';
+  }
+});
+document.getElementById('skipSentence').addEventListener('click', ()=>{
+  sentenceIdx = (sentenceIdx+1) % SENTENCES.length;
+  loadSentence();
+});
+
+/* ============ PROGRESS VIEW ============ */
+function renderProgress(){
+  const mastered = Object.values(srsState).filter(s=>s.box>=4).length;
+  document.getElementById('statMastered').textContent = mastered;
+  document.getElementById('statStreak').textContent = stats.streak;
+  document.getElementById('statTotalReviews').textContent = stats.totalReviews;
+  document.getElementById('statSentences').textContent = stats.sentencesCompleted;
+  document.getElementById('statUnits').textContent = completedUnits.size + '/' + UNITS.length;
+
+  const boxNames = {1:"New",2:"Learning",3:"Familiar",4:"Strong",5:"Mastered"};
+  const counts = {1:0,2:0,3:0,4:0,5:0};
+  Object.values(srsState).forEach(s=>counts[s.box]++);
+  const total = VOCAB.length;
+  document.getElementById('boxBreakdown').innerHTML = [1,2,3,4,5].map(b=>{
+    const pct = total ? (counts[b]/total*100) : 0;
+    return `<div class="box-row">
+      <span class="box-name">${boxNames[b]}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${pct}%"></span></span>
+      <span class="box-count">${counts[b]}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ============ PRONUNCIATION (speech-to-text match, not true phonetic scoring) ============ */
+const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let recognizing = false;
+const micBtn = document.getElementById('micBtn');
+const pronResult = document.getElementById('pronResult');
+
+if(SpeechRecognitionCtor){
+  recognition = new SpeechRecognitionCtor();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  recognition.lang = 'bs-BA';
+
+  recognition.onresult = (e)=>{
+    const heard = e.results[0][0].transcript.trim();
+    scoreAndShow(heard);
+  };
+  recognition.onerror = (e)=>{
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      showPronMsg("Mic access blocked — allow microphone permission for this page.", 'bad');
+    } else if(e.error === 'no-speech'){
+      showPronMsg("Didn't hear anything — try again.", 'bad');
+    } else {
+      showPronMsg("Couldn't process that — try again.", 'bad');
+    }
+  };
+  recognition.onend = ()=>{
+    recognizing = false;
+    micBtn.classList.remove('listening');
+  };
+
+  micBtn.addEventListener('click', ()=>{
+    if(!currentCard) return;
+    if(recognizing){ recognition.stop(); return; }
+    recognizing = true;
+    micBtn.classList.add('listening');
+    showPronMsg("Listening…", 'mid');
+    try{ recognition.start(); }
+    catch(err){ recognizing=false; micBtn.classList.remove('listening'); }
+  });
+} else {
+  micBtn.addEventListener('click', ()=>{
+    showPronMsg("Speech recognition isn't supported in this browser. Try Chrome or Edge.", 'bad');
+  });
+}
+
+function stripDiacritics(s){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function normalizeText(s, lenient){
+  let t = s.toLowerCase().trim();
+  if(lenient) t = stripDiacritics(t);
+  t = t.replace(/[^a-zšđčćžA-ZŠĐČĆŽ0-9\s]/g,'').replace(/\s+/g,' ').trim();
+  return t;
+}
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  const dp = Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++){
+    for(let j=1;j<=n;j++){
+      dp[i][j] = a[i-1]===b[j-1] ? dp[i-1][j-1] : 1+Math.min(dp[i-1][j-1],dp[i-1][j],dp[i][j-1]);
+    }
+  }
+  return dp[m][n];
+}
+function similarity(a,b){
+  if(a.length===0 && b.length===0) return 1;
+  const dist = levenshtein(a,b);
+  const maxLen = Math.max(a.length,b.length) || 1;
+  return 1 - dist/maxLen;
+}
+function scorePronunciation(heard, target){
+  const strict = similarity(normalizeText(heard,false), normalizeText(target,false));
+  const lenient = similarity(normalizeText(heard,true), normalizeText(target,true));
+  return Math.max(strict, lenient);
+}
+function showPronMsg(text, cls){
+  pronResult.className = 'pron-result ' + (cls||'');
+  pronResult.innerHTML = text;
+}
+function scoreAndShow(heard){
+  const target = currentCard.bs;
+  const score = scorePronunciation(heard, target);
+  const pct = Math.round(score*100);
+  let cls, label;
+  if(pct>=78){ cls='good'; label='Solid match'; }
+  else if(pct>=45){ cls='mid'; label='Close, keep at it'; }
+  else { cls='bad'; label='Not quite — try again'; }
+  showPronMsg(`<span class="pct">${pct}%</span> — ${label}<span class="heard">heard: "${heard}"</span>`, cls);
+}
+function resetPron(){
+  if(recognition && recognizing){ recognition.stop(); }
+  if(!SpeechRecognitionCtor){
+    showPronMsg('Speech recognition not supported in this browser.', 'bad');
+  } else {
+    pronResult.className = 'pron-result';
+    pronResult.innerHTML = '<span class="pron-note">tap the mic and say the word — matches your speech-to-text, not true accent scoring</span>';
+  }
+}
+
+/* ============ DICTIONARY ============ */
+let dictInitialized = false;
+function initDictionary(){
+  const cats = ["All", ...new Set(VOCAB.map(v=>v.cat))];
+  document.getElementById('dictCategory').innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  document.getElementById('dictSearch').addEventListener('input', renderDictionary);
+  document.getElementById('dictCategory').addEventListener('change', renderDictionary);
+  document.getElementById('dictLevel').addEventListener('change', renderDictionary);
+  dictInitialized = true;
+}
+function renderDictionary(){
+  if(!dictInitialized) initDictionary();
+  const q = document.getElementById('dictSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('dictCategory').value;
+  const lvl = document.getElementById('dictLevel').value;
+
+  const results = VOCAB.filter(v=>{
+    if(cat!=="All" && v.cat!==cat) return false;
+    if(lvl!=="All" && v.lvl!==lvl) return false;
+    if(q && !v.bs.toLowerCase().includes(q) && !v.en.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b)=>a.bs.localeCompare(b.bs));
+
+  document.getElementById('dictCount').textContent = `${results.length} ${results.length===1?'entry':'entries'}`;
+  const list = document.getElementById('dictList');
+  if(results.length===0){
+    list.innerHTML = `<div class="dict-empty">No matches — try a different search or filter.</div>`;
+    return;
+  }
+  list.innerHTML = results.map(v=>`
+    <div class="dict-row">
+      <div>
+        <div class="dict-bs">${v.bs}</div>
+        <div class="dict-en">${v.en}</div>
+      </div>
+      <div class="dict-meta">
+        <span class="lvl-badge ${v.lvl}">${v.lvl}</span>
+        <span class="dict-cat">${v.cat}</span>
+      </div>
+    </div>`).join('');
+}
+
+/* ============ ASK (AI SPEAKER) ============ */
+const ASK_SYSTEM_PROMPT = `You are a friendly, knowledgeable Bosnian language tutor embedded inside a learning app for a 19-year-old learner who already knows some basics. Answer questions about Bosnian vocabulary, grammar, pronunciation, sentence structure, and culture. Keep answers concise and conversational — 2 to 4 sentences unless the person clearly wants more detail or a list. When giving a Bosnian word or phrase, write it clearly (Latin script) and give the English meaning right after. If asked to translate something, give the translation directly. Avoid long lectures unless asked for depth.`;
+
+let askHistory = []; // {role, content}
+const askMessages = document.getElementById('askMessages');
+const askTextInput = document.getElementById('askTextInput');
+const askSendBtn = document.getElementById('askSendBtn');
+const askMicBtn = document.getElementById('askMicBtn');
+
+function appendAskMsg(text, cls){
+  const div = document.createElement('div');
+  div.className = 'ask-msg ' + cls;
+  div.textContent = text;
+  askMessages.appendChild(div);
+  askMessages.scrollTop = askMessages.scrollHeight;
+  return div;
+}
+
+function speakText(text){
+  if(!document.getElementById('autoSpeak').checked) return;
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.98;
+  window.speechSynthesis.speak(utter);
+}
+
+async function sendAskQuestion(question){
+  if(!question || !question.trim()) return;
+  appendAskMsg(question, 'user');
+  askHistory.push({role:'user', content: question});
+  if(askHistory.length > 14) askHistory = askHistory.slice(-14);
+
+  askTextInput.value = '';
+  askTextInput.disabled = true;
+  askSendBtn.disabled = true;
+  const thinkingEl = appendAskMsg('Thinking…', 'assistant thinking');
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: ASK_SYSTEM_PROMPT,
+        messages: askHistory
+      })
+    });
+    const data = await response.json();
+    const text = (data.content || [])
+      .map(item => item.type === 'text' ? item.text : '')
+      .filter(Boolean)
+      .join('\n') || "I didn't catch a proper answer — try asking again.";
+
+    thinkingEl.remove();
+    appendAskMsg(text, 'assistant');
+    askHistory.push({role:'assistant', content: text});
+    speakText(text);
+  }catch(err){
+    thinkingEl.remove();
+    appendAskMsg("Something went wrong reaching Claude — try again.", 'assistant error');
+  }finally{
+    askTextInput.disabled = false;
+    askSendBtn.disabled = false;
+    askTextInput.focus();
+  }
+}
+
+askSendBtn.addEventListener('click', ()=> sendAskQuestion(askTextInput.value));
+askTextInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') sendAskQuestion(askTextInput.value);
+});
+
+let askRecognition = null;
+let askRecognizing = false;
+if(SpeechRecognitionCtor){
+  askRecognition = new SpeechRecognitionCtor();
+  askRecognition.continuous = false;
+  askRecognition.interimResults = false;
+  askRecognition.maxAlternatives = 1;
+  askRecognition.lang = 'en-US';
+
+  askRecognition.onresult = (e)=>{
+    const heard = e.results[0][0].transcript.trim();
+    sendAskQuestion(heard);
+  };
+  askRecognition.onerror = (e)=>{
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      appendAskMsg("Mic access blocked — allow microphone permission for this page.", 'assistant error');
+    }
+  };
+  askRecognition.onend = ()=>{
+    askRecognizing = false;
+    askMicBtn.classList.remove('listening');
+  };
+
+  askMicBtn.addEventListener('click', ()=>{
+    if(askRecognizing){ askRecognition.stop(); return; }
+    askRecognizing = true;
+    askMicBtn.classList.add('listening');
+    try{ askRecognition.start(); }
+    catch(err){ askRecognizing=false; askMicBtn.classList.remove('listening'); }
+  });
+} else {
+  askMicBtn.addEventListener('click', ()=>{
+    appendAskMsg("Voice input isn't supported in this browser — try typing instead, or use Chrome/Edge.", 'assistant error');
+  });
+}
+
+/* ============ LEARN PATH ============ */
+const CATEGORY_ORDER = [
+  "Greetings","Pronouns","Numbers","Colors","Family","Days","Months","Seasons",
+  "Food","Question words","Phrases","Adjectives","More Adjectives","Small Talk","Time & Weather",
+  "Verbs","More Verbs","Adverbs","Clothing","House & Home",
+  "Kitchen & Cooking","Body & Health","Emotions","Animals","Nature","School","Sports & Hobbies","Technology","Everyday Objects","Directions","Transportation","Shopping & Money",
+  "Restaurant","Travel & Hotel","Professions","Prepositions","Connectors","Exclamations","Quantities","Banking & Post","Emergency","Idioms"
+];
+const CHECKPOINT_AFTER = [8, 20, 32, 42]; // insert a Conversation Practice node after this many word units
+
+function buildUnits(){
+  const units = [];
+  let sentenceStart = 0;
+  CATEGORY_ORDER.forEach((cat, idx)=>{
+    const count = VOCAB.filter(v=>v.cat===cat).length;
+    if(count===0) return;
+    units.push({id:'w-'+cat, type:'words', cat, title:cat, count});
+    if(CHECKPOINT_AFTER.includes(idx+1)){
+      const size = Math.min(5, SENTENCES.length - sentenceStart) || 5;
+      units.push({id:'s-'+sentenceStart, type:'sentences', title:'Conversation Practice', start: sentenceStart % SENTENCES.length, count:size});
+      sentenceStart += 5;
+    }
+  });
+  return units;
+}
+const UNITS = buildUnits();
+
+let completedUnits = new Set();
+async function loadUnitProgress(){
+  try{
+    const r = await window.storage.get('unit-progress');
+    if(r && r.value) completedUnits = new Set(JSON.parse(r.value));
+  }catch(e){ completedUnits = new Set(); }
+}
+async function saveUnitProgress(){
+  try{ await window.storage.set('unit-progress', JSON.stringify([...completedUnits])); }catch(e){}
+}
+
+const ICON_LOCK = `<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+const ICON_CHECK = `<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>`;
+const ICON_CHAT = `<svg viewBox="0 0 24 24"><path d="M4 4h15v11H9l-5 5V4z"/></svg>`;
+
+function renderPath(){
+  const container = document.getElementById('pathContainer');
+  const offsets = [0, 46, 66, 46, 0, -46, -66, -46];
+  let html = '';
+  UNITS.forEach((u, idx)=>{
+    const isDone = completedUnits.has(u.id);
+    const prevDone = idx===0 || completedUnits.has(UNITS[idx-1].id);
+    const state = isDone ? 'completed' : (prevDone ? 'unlocked' : 'locked');
+    const isCheckpoint = u.type === 'sentences';
+    let inner;
+    if(isDone) inner = ICON_CHECK;
+    else if(state==='locked') inner = ICON_LOCK;
+    else if(isCheckpoint) inner = ICON_CHAT;
+    else inner = idx+1;
+    const x = offsets[idx % offsets.length];
+    html += `
+      <div class="path-node-wrap" style="transform:translateX(${x}px)">
+        <div>
+          <button class="node-btn ${state} ${isCheckpoint?'checkpoint':''}" data-unit="${u.id}" ${state==='locked'?'disabled':''}>${inner}</button>
+          <div class="node-label">${u.title}${u.type==='words' ? ' · '+u.count : ''}</div>
+        </div>
+      </div>`;
+  });
+  container.innerHTML = html;
+  container.querySelectorAll('.node-btn:not(:disabled)').forEach(btn=>{
+    btn.addEventListener('click', ()=> openLesson(btn.dataset.unit));
+  });
+}
+
+/* ---- Lesson engine ---- */
+let lessonState = null;
+const lessonOverlay = document.getElementById('lessonOverlay');
+const lessonBody = document.getElementById('lessonBody');
+
+function openLesson(unitId){
+  const unit = UNITS.find(u=>u.id===unitId);
+  if(!unit) return;
+  if(unit.type==='words'){
+    const queue = VOCAB.filter(v=>v.cat===unit.cat);
+    lessonState = { unit, type:'words', queue, index:0, correct:0 };
+  } else {
+    const queue = SENTENCES.slice(unit.start, unit.start+unit.count);
+    lessonState = { unit, type:'sentences', queue, index:0, correct:0, answer:[], bank:[] };
+  }
+  lessonOverlay.classList.add('active');
+  renderLessonStep();
+}
+function closeLesson(){
+  lessonOverlay.classList.remove('active');
+  lessonState = null;
+}
+document.getElementById('lessonClose').addEventListener('click', closeLesson);
+
+function updateLessonProgress(){
+  const pct = lessonState ? Math.min(100, (lessonState.index / lessonState.queue.length) * 100) : 0;
+  document.getElementById('lessonProgressFill').style.width = pct + '%';
+}
+
+function renderLessonStep(){
+  updateLessonProgress();
+  if(!lessonState) return;
+  if(lessonState.index >= lessonState.queue.length){ renderLessonComplete(); return; }
+  if(lessonState.type==='words') renderWordStep();
+  else renderSentenceLessonStep();
+}
+
+function renderWordStep(){
+  const item = lessonState.queue[lessonState.index];
+  lessonBody.innerHTML = `
+    <div class="lesson-flashcard" id="lessonCard">
+      <div class="lesson-front">${item.bs}</div>
+      <div class="lesson-back" id="lessonBack" style="display:none;">${item.en}</div>
+      <div class="lesson-hint" id="lessonHint">tap to reveal</div>
+    </div>
+    <div class="grade-row">
+      <button class="again" id="lsAgain" disabled>Didn't know it</button>
+      <button class="good" id="lsGood" disabled>Knew it</button>
+    </div>`;
+  document.getElementById('lessonCard').addEventListener('click', ()=>{
+    document.getElementById('lessonBack').style.display = 'block';
+    document.getElementById('lessonHint').style.display = 'none';
+    document.getElementById('lsAgain').disabled = false;
+    document.getElementById('lsGood').disabled = false;
+  });
+  document.getElementById('lsAgain').addEventListener('click', ()=> gradeLessonWord(item, false));
+  document.getElementById('lsGood').addEventListener('click', ()=> gradeLessonWord(item, true));
+}
+
+function gradeLessonWord(item, correct){
+  const s = srsState[item.id];
+  if(s){
+    s.box = correct ? Math.min(5, s.box+1) : 1;
+    s.dueAt = Date.now() + BOX_INTERVAL_DAYS[s.box]*DAY_MS;
+    stats.totalReviews++; stats.todayReviews++;
+    saveSrs(); saveStats(); updatePot();
+  }
+  if(correct) lessonState.correct++;
+  lessonState.index++;
+  renderLessonStep();
+}
+
+function renderSentenceLessonStep(){
+  const s = lessonState.queue[lessonState.index];
+  lessonState.answer = [];
+  lessonState.bank = shuffle(s.bs.map((w,i)=>({w,i})));
+  lessonBody.innerHTML = `
+    <div class="sentence-card">
+      <div class="sentence-prompt">${s.en}</div>
+      <div class="answer-slot" id="lsAnswerSlot"></div>
+      <div class="bank" id="lsWordBank"></div>
+      <div class="sentence-actions">
+        <button id="lsCheckSentence">Check</button>
+        <button id="lsSkipSentence">Skip</button>
+      </div>
+      <div class="feedback" id="lsFeedback"></div>
+    </div>`;
+  renderLessonSentenceUI(s);
+  document.getElementById('lsCheckSentence').addEventListener('click', ()=> checkLessonSentence(s));
+  document.getElementById('lsSkipSentence').addEventListener('click', ()=>{ lessonState.index++; renderLessonStep(); });
+}
+
+function renderLessonSentenceUI(){
+  document.getElementById('lsAnswerSlot').innerHTML = lessonState.answer.map((item,idx)=>
+    `<span class="word-chip" data-idx="${idx}" data-zone="answer">${item.w}</span>`).join('');
+  document.getElementById('lsWordBank').innerHTML = lessonState.bank.map((item,idx)=>
+    `<span class="word-chip" data-idx="${idx}" data-zone="bank">${item.w}</span>`).join('');
+  document.querySelectorAll('#lsAnswerSlot .word-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const idx = +chip.dataset.idx;
+      lessonState.bank.push(lessonState.answer[idx]);
+      lessonState.answer.splice(idx,1);
+      renderLessonSentenceUI();
+    });
+  });
+  document.querySelectorAll('#lsWordBank .word-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const idx = +chip.dataset.idx;
+      lessonState.answer.push(lessonState.bank[idx]);
+      lessonState.bank.splice(idx,1);
+      renderLessonSentenceUI();
+    });
+  });
+}
+
+function checkLessonSentence(s){
+  const built = lessonState.answer.map(a=>a.w).join(' ');
+  const target = s.bs.join(' ');
+  const fb = document.getElementById('lsFeedback');
+  if(built === target){
+    fb.textContent = "Tačno! Correct.";
+    fb.className = 'feedback show correct';
+    lessonState.correct++;
+    stats.sentencesCompleted++;
+    saveStats();
+    setTimeout(()=>{ lessonState.index++; renderLessonStep(); }, 900);
+  } else {
+    fb.textContent = `Not quite. Correct order: ${target}`;
+    fb.className = 'feedback show wrong';
+  }
+}
+
+function renderLessonComplete(){
+  const { unit, queue, correct } = lessonState;
+  completedUnits.add(unit.id);
+  saveUnitProgress();
+  lessonBody.innerHTML = `
+    <div class="lesson-complete">
+      <div class="lesson-complete-emoji">🎉</div>
+      <div class="lesson-complete-title">Unit complete!</div>
+      <div class="lesson-complete-sub">${correct} / ${queue.length} right on the first try</div>
+      <button id="lessonContinue">Continue</button>
+    </div>`;
+  document.getElementById('lessonProgressFill').style.width = '100%';
+  document.getElementById('lessonContinue').addEventListener('click', ()=>{
+    closeLesson();
+    renderPath();
+  });
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  populateCategories();
+  await loadState();
+  await loadUnitProgress();
+  updatePot();
+  nextCard();
+  loadSentence();
+  renderPath();
+})();
+</script>
+</body>
+</html>
